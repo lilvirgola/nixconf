@@ -85,6 +85,7 @@
       imv
       blenderPkg
       yazi
+      file-roller
       zathura
       poppler-utils
       ffmpegthumbnailer

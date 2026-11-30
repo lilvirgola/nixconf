@@ -23,10 +23,10 @@
         # Clipboard persistence (keeps copied items after closing window)
         ${lib.getExe pkgs.wl-clip-persist} --clipboard both &
 
-        # Inactivity auto-locker and sleep (15 min lock, 30 min suspend)
+        # Inactivity auto-locker and sleep (15 min lock, 30 min suspend-then-hibernate)
         ${lib.getExe pkgs.swayidle} -w \
           timeout 900 '${lib.getExe self'.packages.myNoctalia} msg session lock' \
-          timeout 1800 'systemctl suspend' \
+          timeout 1800 'systemctl suspend-then-hibernate || systemctl suspend' \
           before-sleep '${lib.getExe self'.packages.myNoctalia} msg session lock' &
 
         # Inhibit idle lock and sleep while media/game audio is playing

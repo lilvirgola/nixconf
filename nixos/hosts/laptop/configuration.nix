@@ -34,5 +34,19 @@
 
     # Use latest kernel
     boot.kernelPackages = pkgs.linuxPackages_latest;
+
+    # Encrypted swap partition (nvme0n1p3, 33.8 GiB) for hibernation.
+    # systemd-cryptsetup caches the passphrase in the kernel keyring so matching
+    # LUKS passphrases unlock root and swap with a single boot prompt.
+    boot.initrd.luks.devices."luks-b3dad286-c971-4b95-adc8-7a86b924b149".device = "/dev/disk/by-uuid/b3dad286-c971-4b95-adc8-7a86b924b149";
+
+    swapDevices = [
+      {
+        device = "/dev/mapper/luks-b3dad286-c971-4b95-adc8-7a86b924b149";
+        priority = 0;
+      }
+    ];
+
+    boot.resumeDevice = "/dev/mapper/luks-b3dad286-c971-4b95-adc8-7a86b924b149";
   };
 }

@@ -39,8 +39,12 @@
 
     # Power management & Lid switch
     services.logind.settings.Login = {
-      HandleLidSwitch = "suspend";
+      HandleLidSwitch = "suspend-then-hibernate";
       HandleLidSwitchDocked = "ignore";
+    };
+
+    systemd.sleep.settings.Sleep = {
+      HibernateDelaySec = "1h";
     };
 
     environment.systemPackages = with pkgs; [
