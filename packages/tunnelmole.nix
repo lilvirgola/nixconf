@@ -2,10 +2,10 @@
   perSystem = {pkgs, ...}: {
     packages.tunnelmole = pkgs.stdenv.mkDerivation {
       pname = "tunnelmole";
-      version = "2.4.0";
+      version = "2.4.3";
       src = pkgs.fetchurl {
         url = "https://tunnelmole.com/downloads/tmole-linux.gz";
-        sha256 = "d8d2a6f25ecee80b785d56e326d8ffb3a419fa0cdcdaff6a67c879f49595f83d";
+        hash = "sha256-qcGoEpA20Ms2CbF3tD4wbdI5AH9jkSCJzowwruHYAU4=";
       };
       nativeBuildInputs = [pkgs.gzip];
       dontUnpack = true;
