@@ -2,6 +2,7 @@
   flake.nixosModules.nvidia = {
     config,
     pkgs,
+    lib,
     ...
   }: {
     custom.enableCuda = true;
@@ -21,20 +22,10 @@
     hardware.nvidia = {
       modesetting.enable = true;
       powerManagement.enable = true;
-      powerManagement.finegrained = false;
+      powerManagement.finegrained = lib.mkDefault false;
       open = true;
       nvidiaSettings = true;
       package = config.boot.kernelPackages.nvidiaPackages.stable;
-
-      # Hybrid Graphics PRIME Offload (AMD Lucienne/Cezanne + NVIDIA RTX 3050 Ti Mobile)
-      prime = {
-        offload = {
-          enable = true;
-          enableOffloadCmd = true;
-        };
-        amdgpuBusId = "PCI:5:0:0";
-        nvidiaBusId = "PCI:1:0:0";
-      };
     };
 
     environment.systemPackages = with pkgs; [

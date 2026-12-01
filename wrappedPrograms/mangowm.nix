@@ -20,8 +20,13 @@
         # NetworkManager secret agent & tray applet (for VPN auth/cert prompts)
         ${pkgs.networkmanagerapplet}/bin/nm-applet --indicator &
 
-        # Clipboard persistence (keeps copied items after closing window)
-        ${lib.getExe pkgs.wl-clip-persist} --clipboard both &
+        # Clipboard persistence (keeps copied items after closing window; regular clipboard only)
+        ${lib.getExe pkgs.wl-clip-persist} --clipboard regular &
+
+        # OpenSnitch per-process outbound firewall UI
+        if command -v opensnitch-ui >/dev/null 2>&1; then
+          opensnitch-ui --background &
+        fi
 
         # Inactivity auto-locker and sleep (15 min lock, 30 min suspend-then-hibernate)
         ${lib.getExe pkgs.swayidle} -w \

@@ -58,7 +58,6 @@
       "networkmanager"
       "video"
       "audio"
-      "input"
     ];
 
     environment.sessionVariables = {

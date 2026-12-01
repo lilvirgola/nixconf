@@ -9,7 +9,7 @@
     src = pkgs.fetchFromGitHub {
       owner = "zakaziko99";
       repo = "agnosterzak-ohmyzsh-theme";
-      rev = "master";
+      rev = "312f93f00b199d6c2506221f8366a7f216023100";
       hash = "sha256-N3xEJUztZwEt8ERV0Zn1G909Ncg/bIzeYYWOK67ks4o=";
     };
     dontBuild = true;
@@ -109,8 +109,6 @@ in {
       custom = "${agnosterzak}/share/oh-my-zsh/custom";
       plugins = [
         "git"
-        "buf"
-        "ansible"
         "docker"
         "docker-compose"
         "gh"
@@ -123,13 +121,13 @@ in {
         "python"
         "rust"
         "golang"
-        "zoxide"
       ];
     };
 
     initContent = ''
       export PATH="$HOME/.local/bin:$HOME/go/bin:$PATH"
       export GPG_TTY=$(tty)
+      export DOCKER_HOST="unix://''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock"
 
       if [[ -z "$SSH_AUTH_SOCK" ]]; then
         local user_runtime="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
@@ -216,24 +214,26 @@ in {
         esac
       }
 
-      # Fastfetch with random ascii-cat logo piped to lolcat
-      FASTFETCH_CONFIG="${fastfetchConfig}"
-      CAT_DIR="$HOME/ascii-cats"
-      if [ ! -d "$CAT_DIR" ] || ! ls "$CAT_DIR"/*.txt >/dev/null 2>&1; then
-        CAT_DIR="${asciiCatsDir}"
-      fi
+      # Fastfetch with random ascii-cat logo piped to lolcat (top-level interactive terminals only)
+      if [[ -o interactive && -t 1 && -z "''${VSCODE_INJECTION:-}" && -z "''${ANTIGRAVITY_AGENT:-}" && "$SHLVL" -eq 1 ]]; then
+        FASTFETCH_CONFIG="${fastfetchConfig}"
+        CAT_DIR="$HOME/ascii-cats"
+        if [ ! -d "$CAT_DIR" ] || ! ls "$CAT_DIR"/*.txt >/dev/null 2>&1; then
+          CAT_DIR="${asciiCatsDir}"
+        fi
 
-      if ls "$CAT_DIR"/*.txt >/dev/null 2>&1; then
-        RANDOM_CAT=$(ls "$CAT_DIR"/*.txt 2>/dev/null | shuf -n 1)
-        LOGO_ARG=(--logo "$RANDOM_CAT" --logo-padding 7)
-      else
-        LOGO_ARG=()
-      fi
+        if ls "$CAT_DIR"/*.txt >/dev/null 2>&1; then
+          RANDOM_CAT=$(ls "$CAT_DIR"/*.txt 2>/dev/null | shuf -n 1)
+          LOGO_ARG=(--logo "$RANDOM_CAT" --logo-padding 7)
+        else
+          LOGO_ARG=()
+        fi
 
-      if command -v lolcat >/dev/null 2>&1; then
-        fastfetch -c "$FASTFETCH_CONFIG" "''${LOGO_ARG[@]}" 2>/dev/null | lolcat
-      else
-        fastfetch -c "$FASTFETCH_CONFIG" "''${LOGO_ARG[@]}" 2>/dev/null
+        if command -v lolcat >/dev/null 2>&1; then
+          fastfetch -c "$FASTFETCH_CONFIG" "''${LOGO_ARG[@]}" 2>/dev/null | lolcat
+        else
+          fastfetch -c "$FASTFETCH_CONFIG" "''${LOGO_ARG[@]}" 2>/dev/null
+        fi
       fi
 
       # FZF-Tab interactive fuzzy tab completion

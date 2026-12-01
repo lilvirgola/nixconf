@@ -21,6 +21,7 @@
     networking.networkmanager.enable = true;
 
     # Allow passwordless sudo on live rescue media, keep root SSH disabled
+    custom.initialPassword = "nixos";
     security.sudo.wheelNeedsPassword = false;
     services.openssh.settings.PermitRootLogin = lib.mkForce "no";
 

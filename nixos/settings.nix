@@ -19,7 +19,7 @@
 
       initialPassword = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
-        default = "nixos";
+        default = null;
         description = "Initial default password for the primary user account (set null when using hashedPassword or SSH keys only).";
       };
 

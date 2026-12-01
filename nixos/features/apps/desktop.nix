@@ -63,7 +63,6 @@
       spotify
       mpv
       vlc
-      pavucontrol
       picard
       obs-studio
       yt-dlp

@@ -2,7 +2,7 @@
   flake.nixosModules.dev = {pkgs, ...}: {
     imports = [
       self.nixosModules.antigravity
-      self.nixosModules.docker
+      self.nixosModules.podman
     ];
 
     # Modern Antigravity AI platform with native host execution (sudo enabled)

@@ -156,7 +156,6 @@
         exit 1
       fi
 
-      priv_key="$(cat "$key_path")"
       if [[ -f "''${key_path}.pub" ]]; then
         pub_key="$(cat "''${key_path}.pub")"
       else
@@ -185,7 +184,7 @@
 
           item_json="$(jq -n \
             --arg name "$key_name" \
-            --arg priv "$priv_key" \
+            --rawfile priv "$key_path" \
             --arg pub "$pub_key" \
             '{
               type: 2,
@@ -199,12 +198,9 @@
             }')"
 
           if [[ -n "$existing_id" && "$existing_id" != "null" ]]; then
-            edit_json="$(printf '%s' "$item_json" | jq --arg id "$existing_id" '.id = $id')"
-            edit_encoded="$(printf '%s' "$edit_json" | base64 | tr -d '\r\n')"
-            bw edit item "$existing_id" "$edit_encoded" ''${BW_SESSION:+--session "$BW_SESSION"} >/dev/null && saved=true
+            printf '%s' "$item_json" | jq --arg id "$existing_id" '.id = $id' | bw encode | bw edit item "$existing_id" ''${BW_SESSION:+--session "$BW_SESSION"} >/dev/null && saved=true
           else
-            encoded="$(printf '%s' "$item_json" | base64 | tr -d '\r\n')"
-            bw create item "$encoded" ''${BW_SESSION:+--session "$BW_SESSION"} >/dev/null && saved=true
+            printf '%s' "$item_json" | bw encode | bw create item ''${BW_SESSION:+--session "$BW_SESSION"} >/dev/null && saved=true
           fi
           [[ "$saved" == true ]] && bw sync >/dev/null 2>&1 || true
         fi
@@ -223,10 +219,12 @@
             rbw remove "$key_name" 2>/dev/null || true
           fi
           tmp_editor="$(mktemp)"
-          chmod +x "$tmp_editor"
-          printf '#!/usr/bin/env bash\nprintf "\\n%%s\\n" "$SSH_VAULT_KEY_DATA" > "$1"\n' > "$tmp_editor"
-          SSH_VAULT_KEY_DATA="$priv_key" EDITOR="$tmp_editor" rbw add "$key_name" >/dev/null 2>&1 && saved=true
+          trap 'rm -f "$tmp_editor"' EXIT
+          chmod 700 "$tmp_editor"
+          printf '#!/usr/bin/env bash\n{\n  printf "\\n"\n  cat "$SSH_VAULT_KEY_PATH"\n  printf "\\n"\n} > "$1"\n' > "$tmp_editor"
+          SSH_VAULT_KEY_PATH="$key_path" EDITOR="$tmp_editor" rbw add "$key_name" >/dev/null 2>&1 && saved=true
           rm -f "$tmp_editor"
+          trap - EXIT
           [[ "$saved" == true ]] && rbw sync >/dev/null 2>&1 || true
         fi
       fi
