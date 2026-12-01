@@ -1,20 +1,17 @@
 {self, ...}: {
-  flake.nixosModules.mangowm = {
-    pkgs,
-    lib,
-    ...
-  }: {
+  flake.nixosModules.mangowm = {pkgs, ...}: {
     imports = [
       self.nixosModules.noctalia
     ];
 
-    # Use X11 for the SDDM greeter so multi-monitor (eDP-1 + HDMI) and sddm-astronaut-theme
-    # render across all connected displays; MangoWM still launches as a Wayland session.
-    services.xserver.enable = true;
-
+    # Run SDDM on Wayland with KWin so multi-monitor setups and sddm-astronaut-theme
+    # render across all connected displays without an Xorg server.
     services.displayManager.sddm = {
       enable = true;
-      wayland.enable = lib.mkDefault false;
+      wayland = {
+        enable = true;
+        compositor = "kwin";
+      };
       package = pkgs.kdePackages.sddm;
       theme = "sddm-astronaut-theme";
       extraPackages = with pkgs.kdePackages; [

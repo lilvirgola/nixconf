@@ -5,7 +5,7 @@ This directory holds display session, VPN, and laptop/GPU hardware modules expos
 ## Modules
 
 ### `mangowm.nix` (`flake.nixosModules.mangowm`)
-- Display manager: SDDM running on X11 (`services.xserver.enable = true`, `wayland.enable = false`) with `sddm-astronaut-theme` so multi-monitor setups render across all connected displays before login.
+- Display manager: SDDM running on Wayland with KWin (`wayland.enable = true`, `wayland.compositor = "kwin"`) and `sddm-astronaut-theme` (no Xorg server).
 - Session: `myMango` Wayland compositor (`programs.mango`), `rofi`, and `xdg.portal.wlr` screencast support with `slurp`.
 
 ### `niri.nix` (`flake.nixosModules.niri`)
