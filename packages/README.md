@@ -1,20 +1,22 @@
 # Custom packages (`packages/`)
 
-Files in `packages/` are auto-discovered by `flake.nix` and exposed under `perSystem.packages.<name>`.
+Each package lives in its own directory (`packages/<name>/default.nix`), auto-discovered by `flake.nix` and exposed under `perSystem.packages.<name>`. Helper `.nix` files prefixed with `_` (such as `packages/nbox/nix/_oci.nix`) are skipped by `importTree`.
 
 Build or run any package directly:
 
 ```bash
 nix run .#ninit
+nix run .#nbox -- --help
 nix build .#keyhints
 ```
 
 ## Available packages
 
-- `ninit` ([ninit.nix](./ninit.nix)): Interactive Python CLI (`rich` + `questionary`) that scaffolds projects from `templates/`, initializes Git, stages files, and runs `direnv allow`.
-- `keyhints` ([keyhints.nix](./keyhints.nix)): Searchable `rofi` keybinding cheatsheet (`SUPER + H`) with a `yad` table mode (`keyhints --table`).
-- `kssh` ([kssh.nix](./kssh.nix)): Interactive `kitten ssh` profile manager (`s <host>`) that stores per-host templates in `~/.config/kitty/ssh_hosts.conf`.
-- `ssh-vault` ([ssh-vault.nix](./ssh-vault.nix)): Provides `ssh-vault-load`, `ssh-vault-add`, and `ssh-vault-list` to store and load SSH keys from Bitwarden/Vaultwarden (`rbw` or `bw`) into `ssh-agent`.
-- `mtp` ([mtp.nix](./mtp.nix)): Interactive Many-Time Pad XOR cryptanalysis tool (`mtp ciphertexts.txt -o decrypted.json`).
-- `tunnelmole` ([tunnelmole.nix](./tunnelmole.nix)): Reverse tunnel client (`tmole 8080`).
-- `deploy` ([deploy.nix](./deploy.nix)): Remote NixOS deployment wrapper around `nixos-rebuild --target-host` (`deploy server`, `deploy raspberrypi`).
+- `nbox` ([packages/nbox](./nbox/default.nix)): Flake workspace companion CLI acting on the current directory's `flake.nix` — builds pure-Nix OCI images (`container build|run`), scaffolds multi-stage `Containerfile`/`Dockerfile` (`container init`), boots ephemeral or isolated headless NixOS KVM VMs (`vm run|init`), launches `bwrap`/Podman sandboxes (`sandbox`), generates `compose.yml` stacks (`compose`), runs flake diagnostics (`doctor`), scaffolds hardened CI (`ci`), and exports portable tarballs (`export`).
+- `ninit` ([packages/ninit](./ninit/default.nix)): Interactive Python CLI (`rich` + `questionary`) that scaffolds projects from `templates/`, initializes Git, stages files, and runs `direnv allow`.
+- `keyhints` ([packages/keyhints](./keyhints/default.nix)): Searchable `rofi` keybinding cheatsheet (`SUPER + H`) with a `yad` table mode (`keyhints --table`).
+- `kssh` ([packages/kssh](./kssh/default.nix)): Interactive `kitten ssh` profile manager (`s <host>`) that stores per-host templates in `~/.config/kitty/ssh_hosts.conf`.
+- `ssh-vault` ([packages/ssh-vault](./ssh-vault/default.nix)): Provides `ssh-vault-load`, `ssh-vault-add`, and `ssh-vault-list` to store and load SSH keys from Bitwarden/Vaultwarden (`rbw` or `bw`) into `ssh-agent`.
+- `mtp` ([packages/mtp](./mtp/default.nix)): Interactive Many-Time Pad XOR cryptanalysis tool (`mtp ciphertexts.txt -o decrypted.json`).
+- `tunnelmole` ([packages/tunnelmole](./tunnelmole/default.nix)): Reverse tunnel client (`tmole 8080`).
+- `deploy` ([packages/deploy](./deploy/default.nix)): Remote NixOS deployment wrapper around `nixos-rebuild --target-host` (`deploy server`, `deploy raspberrypi`).

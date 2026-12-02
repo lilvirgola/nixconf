@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kssh"
+version = "0.1.0"
+description = "Kitty SSH Kitten interactive connection and profile manager"
+requires-python = ">=3.11"
+dependencies = [
+  "rich",
+  "questionary",
+]
+
+[project.scripts]
+kssh = "kssh.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

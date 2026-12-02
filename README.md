@@ -31,7 +31,7 @@ nixconf/
 ├── lib/                       # Supported systems, formatter, lint checks, devShell, templates
 ├── home/                      # Home Manager modules (core CLI + desktop dotfiles)
 ├── wrappedPrograms/           # Standalone wrapped apps (myKitty, myMango, myNiri, myNoctalia)
-├── packages/                  # Custom packages (ninit, keyhints, kssh, ssh-vault, mtp, tunnelmole)
+├── packages/                  # Custom packages (nbox, ninit, keyhints, kssh, ssh-vault, mtp, tunnelmole, deploy)
 ├── templates/                 # 27 project templates for `ninit` / `nix flake init`
 ├── nixos/
 │   ├── settings.nix           # User identity, SSH keys, locale, and theme options
@@ -120,4 +120,4 @@ Press `SUPER + H` to open the searchable `keyhints` menu (`rofi`), or run `keyhi
 
 `nixos/features/apps/security.nix` provides `ghidra`, `ghidra-auto`, `pwndbg`, `pwninit`, `pwninit-ghidra`, `pwntools`, `ropper`, `ropgadget`, `one_gadget`, `seccomp-tools`, `imhex`, `rizin`, `radare2`, `wireshark` (non-root `dumpcap` via the `wireshark` group), `burpsuite`, `sage`, `mtp`, and `tunnelmole`.
 
-Bitwarden SSH helpers (`ssh-vault-add`, `ssh-vault-load`, `ssh-vault-list`) are packaged in `packages/ssh-vault.nix` and load keys into `ssh-agent` without leaving unencrypted private keys on disk.
+Bitwarden SSH helpers (`ssh-vault-add`, `ssh-vault-load`, `ssh-vault-list`) are packaged in `packages/ssh-vault/` and load keys into `ssh-agent` without leaving unencrypted private keys on disk.

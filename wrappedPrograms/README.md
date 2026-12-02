@@ -7,7 +7,7 @@ Standalone wrapped binaries built with [`BirdeeHub/nix-wrapper-modules`](https:/
 ### `myMango` (`wrappedPrograms/mangowm.nix`)
 - Wayland compositor (`mangowc`) configured with Italian keymap (`xkb_rules_layout = "it"`), tap-to-click, blur, and tile/scroller/grid layouts.
 - Autostart daemons: `myNoctalia`, `polkit-gnome-authentication-agent-1`, `wl-clip-persist --clipboard both`, `swayidle` (locks at 15 min, suspends at 30 min, locks before sleep), and `wayland-pipewire-idle-inhibit`.
-- Keybindings are shared with `packages/keyhints.nix` via `wrappedPrograms/_keybindings.nix` so the cheatsheet stays in sync with MangoWM.
+- Keybindings are shared with `packages/keyhints/` via `wrappedPrograms/_keybindings.nix` so the cheatsheet stays in sync with MangoWM.
 
 ### `myNoctalia` (`wrappedPrograms/noctalia.nix` and `noctalia.toml`)
 - Noctalia v5 shell wrapped with `NOCTALIA_CONFIG_HOME` pointing to the built `noctalia.toml` and `zenity`/`networkmanager` in `PATH`.

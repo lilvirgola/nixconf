@@ -1,5 +1,5 @@
 # Shared keybinding definitions for MangoWM (`wrappedPrograms/mangowm.nix`)
-# and the `keyhints` cheatsheet (`packages/keyhints.nix`).
+# and the `keyhints` cheatsheet (`packages/keyhints/`).
 {
   pkgs,
   lib,

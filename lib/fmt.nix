@@ -8,6 +8,8 @@
         statix
         deadnix
         nixd
+        ruff
+        shellcheck
       ];
 
       shellHook = ''
@@ -36,6 +38,26 @@
         } ''
           statix check -c ${../statix.toml} ${../.}
           deadnix --fail ${../.}
+          touch $out
+        '';
+
+      python-lint =
+        pkgs.runCommand "python-lint-check" {
+          nativeBuildInputs = [pkgs.ruff];
+        } ''
+          ruff check --cache-dir=/tmp/ruff-cache ${../packages}
+          touch $out
+        '';
+
+      shell-lint =
+        pkgs.runCommand "shell-lint-check" {
+          nativeBuildInputs = [pkgs.shellcheck pkgs.findutils];
+        } ''
+          shellcheck --severity=warning \
+            ${../bootstrap.sh} \
+            ${../.githooks/pre-commit} \
+            ${../assets/pwn/pwninit-ghidra.sh}
+          find ${../packages} -name '*.sh' -exec shellcheck --severity=warning {} +
           touch $out
         '';
     };

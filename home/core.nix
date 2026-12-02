@@ -128,6 +128,7 @@ in {
       export PATH="$HOME/.local/bin:$HOME/go/bin:$PATH"
       export GPG_TTY=$(tty)
       export DOCKER_HOST="unix://''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock"
+      export PODMAN_COMPOSE_WARNING_LOGS=false
 
       if [[ -z "$SSH_AUTH_SOCK" ]]; then
         local user_runtime="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
