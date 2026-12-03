@@ -1,24 +1,22 @@
 {
-  flake.nixosModules.laptopFeatures = {pkgs, ...}: {
+  flake.nixosModules.laptopFeatures = {
+    pkgs,
+    lib,
+    ...
+  }: {
     hardware.enableRedistributableFirmware = true;
     hardware.cpu.amd.updateMicrocode = true;
 
-    # MediaTek MT7921 Bluetooth firmware reset after suspend/resume
-    systemd.services.mt7921-bt-resume = {
-      description = "Fix MT7921 Bluetooth after resume";
-      after = [
-        "systemd-suspend.service"
-        "systemd-hibernate.service"
-        "systemd-hybrid-sleep.service"
-      ];
-      wantedBy = ["sleep.target"];
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStartPre = "${pkgs.kmod}/bin/modprobe -r btusb";
-        ExecStart = "${pkgs.kmod}/bin/modprobe btusb";
-        ExecStartPost = "${pkgs.systemd}/bin/systemctl restart bluetooth";
-      };
-    };
+    # Avoid freezing user sessions during sleep so FUSE daemons don't deadlock hibernation
+    systemd.services =
+      lib.genAttrs [
+        "systemd-suspend"
+        "systemd-hibernate"
+        "systemd-hybrid-sleep"
+        "systemd-suspend-then-hibernate"
+      ] (_: {
+        environment.SYSTEMD_SLEEP_FREEZE_USER_SESSIONS = "false";
+      });
 
     # Bluetooth & Blueman manager
     hardware.bluetooth = {
