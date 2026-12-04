@@ -8,6 +8,7 @@
   noctalia = lib.getExe self'.packages.myNoctalia;
   kitty = lib.getExe self'.packages.myKitty;
   keyhints = lib.getExe self'.packages.keyhints;
+  displaySwitch = lib.getExe self'.packages.display-switch;
   firefox = lib.getExe pkgs.firefox;
   thunar = lib.getExe pkgs.thunar;
   grim = lib.getExe pkgs.grim;
@@ -331,6 +332,10 @@
     {
       bind = "none,XF86MonBrightnessDown,spawn,brightnessctl set 5%-";
       hint = null;
+    }
+    {
+      bind = "SUPER,p,spawn,${displaySwitch}";
+      hint = "Hardware|SUPER + P|Display Mode Switcher (Mirror / Extend / Single)|display-switch";
     }
   ];
 

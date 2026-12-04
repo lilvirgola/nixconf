@@ -69,6 +69,7 @@
     environment.systemPackages = with pkgs; [
       self.packages.${pkgs.stdenv.hostPlatform.system}.myKitty
       self.packages.${pkgs.stdenv.hostPlatform.system}.keyhints
+      self.packages.${pkgs.stdenv.hostPlatform.system}.display-switch
       alacritty
       libsecret
       playerctl

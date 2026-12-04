@@ -110,6 +110,9 @@ for item in "${ITEMS[@]}"; do
       keyhints)
         show_yad_table
         ;;
+      display-switch)
+        display-switch &
+        ;;
       *)
         notify-send "Keybinding" "$key: $desc" || true
         ;;
