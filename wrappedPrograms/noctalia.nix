@@ -30,7 +30,7 @@
         variant = "destructive"
 
         [[shell.session.actions]]
-        action = "custom"
+        action = "command"
         label = "${label}"
         command = "eac-toggle-reboot"
         glyph = "${glyph}"
@@ -47,8 +47,8 @@
       '';
 
     configDirBase = makeConfigDir "" null;
-    configDirDaily = makeConfigDir "-daily" (makeSessionToml "Reboot to EAC" "󰊗");
-    configDirEac = makeConfigDir "-eac" (makeSessionToml "Reboot to Daily" "󰜉");
+    configDirDaily = makeConfigDir "-daily" (makeSessionToml "Reboot to EAC" "device-gamepad-2");
+    configDirEac = makeConfigDir "-eac" (makeSessionToml "Reboot to Daily" "reload");
 
     noctaliaWrapper = pkgs.writeShellScript "noctalia" ''
       export PATH="${pkgs.lib.makeBinPath (with pkgs; [zenity networkmanager])}:$PATH"
