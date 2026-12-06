@@ -35,3 +35,6 @@ This directory holds display session, VPN, and laptop/GPU hardware modules expos
 - Proprietary open kernel drivers (`hardware.nvidia.open = true`) with PRIME offload (`PCI:5:0:0` AMD iGPU and `PCI:1:0:0` Nvidia dGPU).
 - Sets `custom.enableCuda = true` so `ollama`, `blender`, and `wivrn` enable CUDA support on this host.
 - Installs `mesa-demos` (`glxinfo`) and `nvidia-vaapi-driver` (`libva-utils`), providing `nvidia-offload`.
+
+### `secure-boot.nix` (`flake.nixosModules.secureBoot`)
+- Replaces `systemd-boot` with Lanzaboote-signed UKIs (`pkiBundle = "/var/lib/sbctl"`, `configurationLimit = 5`) and installs `sbctl`.

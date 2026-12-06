@@ -27,6 +27,11 @@ Application suites exposed as `flake.nixosModules.<name>`.
 - Enables Steam (`gamescopeSession`, `proton-ge-bin`, Remote Play and dedicated server firewall ports) and `gamemode`.
 - Installs `heroic`, `lutris`, `chiaki-ng`, `prismlauncher`, `mangohud`, `protontricks`, `winetricks`, and `wineWow64Packages.waylandFull`.
 
+### `eac.nix` (`flake.nixosModules.eac`)
+- Integrates `samos667/eacnix` in `specialisation` mode (`addToBootOrder = true`, `generations = 3`), automatically selecting `bazzite` + signed `nvidia-open` on NVIDIA hosts or `fedora` otherwise.
+- Enables `services.flatpak.enable` so `org.freedesktop.portal.Flatpak` provides the host-escape path required by EAC Linux v2 inside Steam Runtime (`pressure-vessel` / `umu-run`) containers.
+- Adds `"sysctl.kernel.kexec_load_disabled=1"` to `specialisation.eac` kernel parameters plus `systemd.tmpfiles.rules` for `/usr/lib/systemd/system` and `/usr/local/bin`, alongside `eac-reboot`, `eacnix-check`, and `eac-toggle-reboot` (passwordless Daily ↔ EAC reboot action for Noctalia's session menu).
+
 ### `vr.nix` (`flake.nixosModules.vr`)
 - Imports `android` so `adb` is available for wired Quest 3 tethering and sideloading.
 - Enables `services.wivrn` for Meta Quest 3 PCVR streaming (`autoStart = false`, `openFirewall = true`, `highPriority = true`, `steam.importOXRRuntimes = true`). Start the server on demand with `wivrn-dashboard`.

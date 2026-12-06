@@ -5,7 +5,7 @@ Standalone wrapped binaries built with [`BirdeeHub/nix-wrapper-modules`](https:/
 ## Programs
 
 ### `myMango` (`wrappedPrograms/mangowm.nix`)
-- Wayland compositor (`mangowc`) configured with Italian keymap (`xkb_rules_layout = "it"`), tap-to-click, blur, and tile/scroller/grid layouts.
+- Wayland compositor (`mangowc`) configured with Italian keymap (`xkb_rules_layout = "it"`), tap-to-click, blur, `HDMI-A-1` set as primary monitor when attached via `monitor_rule`, and tile/scroller/grid layouts.
 - Autostart daemons: `myNoctalia`, `polkit-gnome-authentication-agent-1`, `wl-clip-persist --clipboard both`, `swayidle` (locks at 15 min, suspends at 30 min, locks before sleep), and `wayland-pipewire-idle-inhibit`.
 - Keybindings are shared with `packages/keyhints/` via `wrappedPrograms/_keybindings.nix` so the cheatsheet stays in sync with MangoWM.
 

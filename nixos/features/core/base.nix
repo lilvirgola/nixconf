@@ -127,7 +127,7 @@
     };
 
     boot.kernel.sysctl = {
-      "kernel.kexec_load_disabled" = 1;
+      "kernel.kexec_load_disabled" = lib.mkDefault 1;
       "kernel.kptr_restrict" = 2;
       "fs.protected_fifos" = 2;
       "fs.protected_regular" = 2;

@@ -76,6 +76,11 @@
         animation_duration_open = 400;
         animation_duration_close = 800;
 
+        # Monitor rules (prefer external HDMI-A-1 as XWayland/RandR primary when attached)
+        monitor_rule = [
+          "name:^HDMI-A-1$,primary:1"
+        ];
+
         # Tag rules (workspaces 1-9)
         tag_rule = [
           "id:1,layout_name:tile"

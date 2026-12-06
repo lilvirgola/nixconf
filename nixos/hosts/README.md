@@ -6,7 +6,7 @@ Each subdirectory under `nixos/hosts/<name>/` defines a `flake.nixosConfiguratio
 
 | Host | Arch | Boot / Disk | Included stack |
 | :--- | :--- | :--- | :--- |
-| `laptop` | `x86_64-linux` | `systemd-boot`, LUKS + Btrfs (`hardware.nix` + `_disko.nix`) | `core`, `desktop`, `mangowm`, `nvidia`, `laptopFeatures`, `wireguard`, `tailscale`, `mullvad`, `ollama`, `virtualisation`, `printing`, `gamingHardware`, `desktopApps`, `dev`, `security`, `gaming`, `vr`, `android` |
+| `laptop` | `x86_64-linux` | `lanzaboote` + `eacnix`, LUKS + Btrfs (`hardware.nix` + `_disko.nix`) | `core`, `desktop`, `mangowm`, `nvidia`, `secureBoot`, `laptopFeatures`, `wireguard`, `tailscale`, `mullvad`, `ollama`, `virtualisation`, `printing`, `gamingHardware`, `desktopApps`, `dev`, `security`, `gaming`, `eac`, `vr`, `android` |
 | `desktop` | `x86_64-linux` | `systemd-boot`, `disko` Btrfs (`_disko.nix`) | `core`, `desktop`, `mangowm`, `wireguard`, `tailscale`, `printing`, `gamingHardware`, `desktopApps`, `dev`, `gaming`, `vr`, `android` |
 | `vm` | `x86_64-linux` | GRUB (`/dev/vda`), `qemu-guest`, SPICE, `_disko.nix` | `core`, `desktop`, `mangowm`, `wireguard`, `desktopApps`, `dev`, `security`, `vscode-server` |
 | `vm-minimal` | `x86_64-linux` | GRUB + EFI, `disko` ext4 (`_disko.nix`) | `core`, `homeManagerCore`, `qemuGuest` |

@@ -41,6 +41,17 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    eacnix = {
+      url = "github:samos667/eacnix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.lanzaboote.follows = "lanzaboote";
+    };
   };
 
   # Import all .nix files from current directory except flake.nix, _*-prefixed files, templates/, and home/

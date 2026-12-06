@@ -6,6 +6,7 @@
     ...
   }: {
     custom.enableCuda = true;
+    nixpkgs.config.nvidia.acceptLicense = true;
 
     # Accelerated Graphics Driver & 32-bit libraries for Steam/Wine
     hardware.graphics = {

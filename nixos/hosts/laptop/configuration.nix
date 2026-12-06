@@ -9,6 +9,7 @@
       self.nixosModules.wireguard
       self.nixosModules.laptopFeatures
       self.nixosModules.nvidia
+      self.nixosModules.secureBoot
       self.nixosModules.tailscale
       self.nixosModules.mullvad
       self.nixosModules.ollama
@@ -19,6 +20,7 @@
       self.nixosModules.dev
       self.nixosModules.security
       self.nixosModules.gaming
+      self.nixosModules.eac
       self.nixosModules.vr
       self.nixosModules.android
     ];
