@@ -78,6 +78,7 @@
       pinentry-curses
       rbw
       bitwarden-cli
+      self.packages.${pkgs.stdenv.hostPlatform.system}.bootstrap
       self.packages.${pkgs.stdenv.hostPlatform.system}.ninit
       self.packages.${pkgs.stdenv.hostPlatform.system}.nbox
       self.packages.${pkgs.stdenv.hostPlatform.system}.kssh

@@ -1,0 +1,12 @@
+{
+  "name": "vm",
+  "category": "VMs",
+  "description": "Graphical VM (GRUB, QEMU/SPICE, MangoWM, Dev, Security, VS Code Server)",
+  "arch": "x86_64-linux",
+  "installable": true,
+  "summary": [
+    "Desktop: MangoWM + Noctalia Shell (QEMU software renderer fallback)",
+    "VM Integrations: qemu-guest, spice-vdagentd, vscode-server",
+    "Keybindings: SUPER + H | Security & Dev tools enabled"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "server",
+  "category": "Servers & SBC",
+  "description": "Headless Server / Homelab (UEFI, disko Btrfs, Docker, Tailscale, Hardened SSH)",
+  "arch": "x86_64-linux",
+  "installable": true,
+  "summary": [
+    "Profile: Headless homelab server (Docker, Tailscale, hardened key-only SSH)",
+    "Storage: Declarative Btrfs via disko",
+    "Firewall: Allowed TCP 22, trusted interface tailscale0"
+  ]
+}

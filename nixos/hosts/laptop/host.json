@@ -1,0 +1,13 @@
+{
+  "name": "laptop",
+  "category": "Workstations",
+  "description": "Physical Laptop (UEFI, Lanzaboote + EAC, NVIDIA hybrid, MangoWM, Gaming, Security)",
+  "arch": "x86_64-linux",
+  "installable": true,
+  "summary": [
+    "Desktop: MangoWM + Noctalia Shell (Catppuccin Mocha)",
+    "Secure Boot + EAC v2: Lanzaboote daily + eacnix Bazzite specialisation",
+    "Keybindings: SUPER + H | Display Switch: SUPER + P",
+    "Project Templates: ninit | Security Suite: Ghidra, Pwndbg, Wireshark"
+  ]
+}

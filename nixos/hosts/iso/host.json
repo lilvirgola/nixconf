@@ -1,0 +1,10 @@
+{
+  "name": "iso",
+  "category": "Images",
+  "description": "Custom Live / Rescue ISO (minimal installer + disko, bootstrap, rescue tools)",
+  "arch": "x86_64-linux",
+  "installable": false,
+  "summary": [
+    "Image target: build with 'nix build .#iso'"
+  ]
+}

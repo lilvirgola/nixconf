@@ -12,6 +12,7 @@ nix build .#keyhints
 
 ## Available packages
 
+- `bootstrap` ([packages/bootstrap](./bootstrap/default.nix)): Modular Python CLI (`rich` + `questionary`) for dynamic NixOS host discovery (`bootstrap list`), provisioning/rebuilds (`bootstrap install` with `disko` confirmation and EAC specialisation awareness), and new host scaffolding (`bootstrap new-host`).
 - `nbox` ([packages/nbox](./nbox/default.nix)): Flake workspace companion CLI acting on the current directory's `flake.nix` — builds pure-Nix OCI images (`container build|run`), scaffolds multi-stage `Containerfile`/`Dockerfile` (`container init`), boots ephemeral or isolated headless NixOS KVM VMs (`vm run|init`), launches `bwrap`/Podman sandboxes (`sandbox`), generates `compose.yml` stacks (`compose`), runs flake diagnostics (`doctor`), scaffolds hardened CI (`ci`), and exports portable tarballs (`export`).
 - `ninit` ([packages/ninit](./ninit/default.nix)): Interactive Python CLI (`rich` + `questionary`) that scaffolds projects from `templates/`, initializes Git, stages files, and runs `direnv allow`.
 - `keyhints` ([packages/keyhints](./keyhints/default.nix)): Searchable `rofi` keybinding cheatsheet (`SUPER + H`) with a `yad` table mode (`keyhints --table`).

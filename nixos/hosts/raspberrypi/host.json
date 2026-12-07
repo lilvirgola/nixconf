@@ -1,0 +1,11 @@
+{
+  "name": "raspberrypi",
+  "category": "Servers & SBC",
+  "description": "Raspberry Pi 4 (aarch64-linux, sd-image-aarch64, Tailscale, Docker)",
+  "arch": "aarch64-linux",
+  "installable": true,
+  "summary": [
+    "Platform: Raspberry Pi 4 (aarch64-linux SD image + nixos-hardware)",
+    "Services: Docker, Tailscale, hardened key-only SSH"
+  ]
+}

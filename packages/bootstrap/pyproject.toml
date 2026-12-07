@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nixconf-bootstrap"
+version = "0.1.0"
+description = "Modular NixOS host bootstrap, provisioning, and scaffolding CLI"
+requires-python = ">=3.11"
+dependencies = [
+  "rich",
+  "questionary",
+]
+
+[project.scripts]
+bootstrap = "nixconf_bootstrap.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

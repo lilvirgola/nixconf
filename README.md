@@ -26,12 +26,12 @@ Every `.nix` file outside `templates/` and `home/` (and not prefixed with `_`) i
 ```text
 nixconf/
 ├── flake.nix                  # Flake inputs (nixpkgs, home-manager, disko, nixos-hardware)
-├── bootstrap.sh               # Interactive installer and host provisioning script
+├── bootstrap.sh               # Thin ISO shim delegating to `packages/bootstrap`
 ├── .githooks/pre-commit       # Alejandra formatting + statix/deadnix check on staged .nix files
 ├── lib/                       # Supported systems, formatter, lint checks, devShell, templates
 ├── home/                      # Home Manager modules (core CLI + desktop dotfiles)
 ├── wrappedPrograms/           # Standalone wrapped apps (myKitty, myMango, myNiri, myNoctalia)
-├── packages/                  # Custom packages (nbox, ninit, keyhints, kssh, ssh-vault, mtp, tunnelmole, deploy)
+├── packages/                  # Custom packages (bootstrap, nbox, ninit, keyhints, kssh, ssh-vault, mtp, tunnelmole, deploy)
 ├── templates/                 # 27 project templates for `ninit` / `nix flake init`
 ├── nixos/
 │   ├── settings.nix           # User identity, SSH keys, locale, and theme options
@@ -79,6 +79,10 @@ nix fmt .
 
 # Run formatting, statix, deadnix, and flake evaluation checks
 nix flake check
+
+# Discover hosts or scaffold a new host via bootstrap
+nix run .#bootstrap -- list
+nix run .#bootstrap -- new-host
 
 # Build or run QEMU VMs
 nix build .#vm

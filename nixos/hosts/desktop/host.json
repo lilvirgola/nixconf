@@ -1,0 +1,13 @@
+{
+  "name": "desktop",
+  "category": "Workstations",
+  "description": "Physical Workstation (UEFI, disko Btrfs, MangoWM, Dev, Gaming, VR)",
+  "arch": "x86_64-linux",
+  "installable": true,
+  "summary": [
+    "Desktop: MangoWM + Noctalia Shell (Catppuccin Mocha)",
+    "Storage: Declarative Btrfs via disko",
+    "Keybindings: SUPER + H | Display Switch: SUPER + P",
+    "Gaming & VR: Steam, Heroic, WiVRn | Project Templates: ninit"
+  ]
+}

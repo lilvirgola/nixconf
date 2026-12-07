@@ -1,0 +1,11 @@
+{
+  "name": "vm-minimal",
+  "category": "VMs",
+  "description": "Minimal Headless VM (GRUB + EFI, disko ext4, Core CLI)",
+  "arch": "x86_64-linux",
+  "installable": true,
+  "summary": [
+    "Profile: Headless minimal CLI VM (core + homeManagerCore + qemu-guest)",
+    "Storage: Declarative ext4 via disko"
+  ]
+}
