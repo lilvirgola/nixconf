@@ -39,5 +39,5 @@ jobs:
           persist-credentials: false
 
       - name: Lint shell scripts
-        run: shellcheck --severity=warning bootstrap.sh .githooks/pre-commit assets/pwn/pwninit-ghidra.sh packages/*/*.sh
+        run: shellcheck --severity=warning bootstrap.sh .githooks/pre-commit .githooks/pre-push assets/pwn/pwninit-ghidra.sh packages/*/*.sh
 

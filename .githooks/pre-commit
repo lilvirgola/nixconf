@@ -1,19 +1,56 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-staged_nix=$(git diff --cached --name-only --diff-filter=ACM -- '*.nix' || true)
-[ -z "$staged_nix" ] && exit 0
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
 
-if command -v alejandra >/dev/null 2>&1; then
-  echo "$staged_nix" | xargs -r alejandra --quiet
-  echo "$staged_nix" | xargs -r git add
+run_tool() {
+  local tool=$1
+  shift
+  if command -v "$tool" >/dev/null 2>&1; then
+    "$tool" "$@"
+  elif command -v nix >/dev/null 2>&1; then
+    nix develop --command "$tool" "$@"
+  else
+    echo "pre-commit: '$tool' not found in PATH and 'nix' is unavailable." >&2
+    return 1
+  fi
+}
+
+staged_nix=()
+staged_py=()
+staged_sh=()
+
+while IFS= read -r file; do
+  [ -z "$file" ] && continue
+  case "$file" in
+    *.nix)
+      staged_nix+=("$file")
+      ;;
+    packages/*.py)
+      staged_py+=("$file")
+      ;;
+    bootstrap.sh | .githooks/* | assets/pwn/pwninit-ghidra.sh | packages/*.sh)
+      staged_sh+=("$file")
+      ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACM)
+
+if [ "${#staged_nix[@]}" -gt 0 ]; then
+  if ! run_tool alejandra --check "${staged_nix[@]}"; then
+    echo "pre-commit: Nix files are not formatted. Fix with: nix fmt" >&2
+    exit 1
+  fi
+  for f in "${staged_nix[@]}"; do
+    run_tool statix check -c statix.toml "$f"
+  done
+  run_tool deadnix --fail "${staged_nix[@]}"
 fi
 
-if command -v statix >/dev/null 2>&1; then
-  echo "$staged_nix" | xargs -r -n1 statix check -c statix.toml
+if [ "${#staged_py[@]}" -gt 0 ]; then
+  run_tool ruff check "${staged_py[@]}"
 fi
 
-if command -v deadnix >/dev/null 2>&1; then
-  echo "$staged_nix" | xargs -r deadnix --fail
+if [ "${#staged_sh[@]}" -gt 0 ]; then
+  run_tool shellcheck --severity=warning "${staged_sh[@]}"
 fi
-

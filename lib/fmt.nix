@@ -56,6 +56,7 @@
           shellcheck --severity=warning \
             ${../bootstrap.sh} \
             ${../.githooks/pre-commit} \
+            ${../.githooks/pre-push} \
             ${../assets/pwn/pwninit-ghidra.sh}
           find ${../packages} -name '*.sh' -exec shellcheck --severity=warning {} +
           touch $out

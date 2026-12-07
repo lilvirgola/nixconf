@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+zero_sha="0000000000000000000000000000000000000000"
+saw_refs=0
+has_push=0
+
+if [ ! -t 0 ]; then
+  while read -r _local_ref local_sha _remote_ref _remote_sha || [ -n "${local_sha:-}" ]; do
+    [ -z "$local_sha" ] && continue
+    saw_refs=1
+    if [ "$local_sha" != "$zero_sha" ]; then
+      has_push=1
+    fi
+  done
+  if [ "$saw_refs" -eq 1 ] && [ "$has_push" -eq 0 ]; then
+    exit 0
+  fi
+fi
+
+if ! command -v nix >/dev/null 2>&1; then
+  echo "pre-push: 'nix' not found in PATH." >&2
+  exit 1
+fi
+
+trap 'echo "pre-push: CI check failed. Fix issues or bypass intentionally with git push --no-verify." >&2' ERR
+
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  echo "pre-push: warning: uncommitted changes present; nix flake check evaluates the working tree." >&2
+fi
+
+echo "pre-push: running nix flake check..."
+nix flake check
+
+mapfile -t hosts < <(nix eval --raw .#nixosConfigurations --apply 'hosts: builtins.concatStringsSep "\n" (builtins.attrNames hosts)')
+for host in "${hosts[@]}"; do
+  [ -z "$host" ] && continue
+  echo "Evaluating nixosConfigurations.${host}..."
+  nix eval ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath" >/dev/null
+done
+
+echo "pre-push: all CI checks passed!"
