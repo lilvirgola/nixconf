@@ -12,10 +12,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
-    outputs:
-      pr_number: ${{ steps.find-pr.outputs.pr_number }}
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -28,40 +25,23 @@ jobs:
       - name: Update flake.lock
         uses: DeterminateSystems/update-flake-lock@da03c0f078bc4b2c37ee4f7e072d34bf8f188bb3 # v29
         with:
+          token: ${{ secrets.FLAKE_UPDATE_TOKEN }}
           branch: update-flake-lock
           pr-title: "chore(flake): update flake.lock"
           pr-labels: |
             dependencies
             automated
 
-      - name: Find open update PR
-        id: find-pr
+      - name: Enable auto-merge on update PR
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          pr=$(gh pr list --head update-flake-lock --state open --json number --jq '.[0].number // ""')
-          echo "pr_number=$pr" >> "$GITHUB_OUTPUT"
-
-  check:
-    needs: update
-    if: needs.update.outputs.pr_number != ''
-    permissions:
-      contents: read
-    uses: $/.github/workflows/check.yml
-    with:
-      ref: update-flake-lock
-
-  merge:
-    needs: [update, check]
-    if: needs.update.outputs.pr_number != ''
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - name: Auto-merge flake.lock PR
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ needs.update.outputs.pr_number }}
+          GH_TOKEN: ${{ secrets.FLAKE_UPDATE_TOKEN }}
           REPO: ${{ github.repository }}
-        run: gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --delete-branch
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "FLAKE_UPDATE_TOKEN secret is not set" >&2
+            exit 1
+          fi
+          pr=$(gh pr list --repo "$REPO" --head update-flake-lock --state open --json number --jq '.[0].number // ""')
+          if [ -n "$pr" ]; then
+            gh pr merge "$pr" --repo "$REPO" --auto --squash --delete-branch
+          fi
