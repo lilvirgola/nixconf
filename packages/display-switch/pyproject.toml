@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nixconf-display-switch"
+version = "0.2.0"
+description = "Modular Wayland multi-monitor layout, cursor-isolated mirror, and profile switcher"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+display-switch = "display_switch.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

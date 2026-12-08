@@ -20,7 +20,7 @@ window {
     border: 2px solid;
     border-color: @border-col;
     border-radius: 12px;
-    width: 560px;
+    width: 640px;
     padding: 16px;
 }
 
@@ -59,11 +59,12 @@ textbox {
 }
 
 listview {
-    lines: 5;
+    lines: 10;
+    dynamic: true;
+    fixed-height: false;
     columns: 1;
     spacing: 6px;
-    scrollbar: false;
-    fixed-height: true;
+    scrollbar: true;
 }
 
 element {

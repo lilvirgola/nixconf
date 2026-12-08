@@ -8,6 +8,7 @@
     noctalia = lib.getExe self'.packages.myNoctalia;
     kitty = lib.getExe self'.packages.myKitty;
     keyhints = lib.getExe self'.packages.keyhints;
+    displaySwitch = lib.getExe self'.packages.display-switch;
     firefox = lib.getExe pkgs.firefox;
     thunar = lib.getExe pkgs.thunar;
     grim = lib.getExe pkgs.grim;
@@ -59,6 +60,7 @@
           "Ctrl+Alt+P".spawn-sh = "${noctalia} msg panel-toggle session";
           "Ctrl+Alt+L".spawn-sh = "${noctalia} msg session lock";
           "Mod+H".spawn-sh = keyhints;
+          "Mod+P".spawn-sh = displaySwitch;
 
           # Windows & Columns
           "Mod+Q".close-window = [];
