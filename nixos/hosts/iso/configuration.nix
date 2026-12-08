@@ -15,6 +15,7 @@
 
     nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
     networking.hostName = "nixconf-iso";
+    boot.zfs.forceImportRoot = false;
 
     # Keep ISO networking simple and fast
     networking.wireless.enable = lib.mkForce false;
