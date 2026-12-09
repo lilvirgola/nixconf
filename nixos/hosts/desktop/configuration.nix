@@ -23,6 +23,7 @@
       self.nixosModules.desktopApps
       self.nixosModules.dev
       self.nixosModules.gaming
+      self.nixosModules.emulation
       self.nixosModules.vr
       self.nixosModules.android
     ];
