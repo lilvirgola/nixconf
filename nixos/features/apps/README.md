@@ -27,6 +27,11 @@ Application suites exposed as `flake.nixosModules.<name>`.
 - Enables Steam (`gamescopeSession`, `proton-ge-bin`, Remote Play and dedicated server firewall ports) and `gamemode`.
 - Installs `heroic`, `lutris`, `chiaki-ng`, `prismlauncher`, `mangohud`, `protontricks`, `winetricks`, and `wineWow64Packages.waylandFull`.
 
+### `emulation.nix` (`flake.nixosModules.emulation`)
+- Standalone emulators: `pcsx2` (PS2) and `melonds` (Nintendo DS).
+- RetroArch (`retroarch.withCores`) preconfigured with classic cores: `mgba`, `snes9x`, `swanstation`, `mesen`, `genesis-plus-gx`, and `mupen64plus`.
+- ROM utilities: `mame-tools` (`chdman` for lossless PS2/PS1 ISO to `.chd` compression).
+
 ### `eac.nix` (`flake.nixosModules.eac`)
 - Integrates `samos667/eacnix` in `specialisation` mode (`addToBootOrder = true`, `generations = 3`), automatically selecting `bazzite` + signed `nvidia-open` on NVIDIA hosts or `fedora` otherwise.
 - Enables `services.flatpak.enable` so `org.freedesktop.portal.Flatpak` provides the host-escape path required by EAC Linux v2 inside Steam Runtime (`pressure-vessel` / `umu-run`) containers.

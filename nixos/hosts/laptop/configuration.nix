@@ -20,6 +20,7 @@
       self.nixosModules.dev
       self.nixosModules.security
       self.nixosModules.gaming
+      self.nixosModules.emulation
       self.nixosModules.eac
       self.nixosModules.vr
       self.nixosModules.android

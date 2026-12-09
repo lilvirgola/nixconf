@@ -70,7 +70,8 @@ EOF
     local subject="$msg"
     if [[ "$msg" == *:* ]]; then
       local maybe_type="${msg%%:*}"
-      maybe_type="${maybe_type%%(*}"
+      maybe_type="${maybe_type%%\(*}"
+      maybe_type="${maybe_type%!}"
       case "$maybe_type" in
         feat|fix|refactor|ci|chore|docs|perf|test|build|style)
           prefix="$maybe_type"
