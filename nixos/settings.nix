@@ -96,8 +96,8 @@
 
         pdfViewerDesktop = lib.mkOption {
           type = lib.types.str;
-          default = "org.pwmt.zathura.desktop";
-          description = "Desktop entry for PDF/DjVu/PostScript documents.";
+          default = "firefox.desktop";
+          description = "Desktop entry for PDF documents.";
         };
 
         imageViewerDesktop = lib.mkOption {

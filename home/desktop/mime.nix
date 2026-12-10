@@ -23,6 +23,8 @@ in {
       // mkMime apps.pdfViewerDesktop [
         "application/pdf"
         "application/x-pdf"
+      ]
+      // mkMime "org.pwmt.zathura.desktop" [
         "application/postscript"
         "image/vnd.djvu"
       ]
