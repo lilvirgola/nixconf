@@ -8,24 +8,13 @@
   noctalia = lib.getExe self'.packages.myNoctalia;
   kitty = lib.getExe self'.packages.myKitty;
   keyhints = lib.getExe self'.packages.keyhints;
+  forceKill = lib.getExe self'.packages.force-kill;
   displaySwitch = lib.getExe self'.packages.display-switch;
   firefox = lib.getExe pkgs.firefox;
   thunar = lib.getExe pkgs.thunar;
-  grim = lib.getExe pkgs.grim;
-  slurp = lib.getExe pkgs.slurp;
-  swappy = lib.getExe pkgs.swappy;
 
-  screenshotSwappy = pkgs.writeShellScript "screenshot-swappy" ''
-    ${grim} -g "$(${slurp})" - | ${swappy} -f -
-  '';
-  screenshotFull = pkgs.writeShellScript "screenshot-full" ''
-    mkdir -p ~/Pictures/Screenshots
-    ${grim} "$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png"
-  '';
-  screenshotArea = pkgs.writeShellScript "screenshot-area" ''
-    mkdir -p ~/Pictures/Screenshots
-    ${grim} -g "$(${slurp})" "$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png"
-  '';
+  helpers = import ./_helpers.nix {inherit pkgs lib;};
+  inherit (helpers) screenshotSwappy screenshotFull screenshotArea;
 
   workspaces = map toString (lib.range 1 9);
 
@@ -88,8 +77,12 @@
       hint = "Windows|SUPER + Q|Close Active Window (killclient)|none";
     }
     {
-      bind = "SUPER+SHIFT,q,killclient,force";
-      hint = "Windows|SUPER + SHIFT + Q|Force Kill Active Window (SIGKILL)|none";
+      bind = "SUPER+SHIFT,q,spawn,${forceKill} focused";
+      hint = "Windows|SUPER + SHIFT + Q|Force Kill Active Window & Process Tree|none";
+    }
+    {
+      bind = "SUPER+CTRL,q,spawn,${forceKill} pick";
+      hint = "Windows|SUPER + CTRL + Q|Force Kill Process Picker (Rofi)|force-kill-pick";
     }
     {
       bind = "SUPER,r,reload_config";

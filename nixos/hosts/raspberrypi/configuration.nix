@@ -13,27 +13,22 @@
       (inputs.nixpkgs + "/nixos/modules/installer/sd-card/sd-image-aarch64.nix")
       inputs.nixos-hardware.nixosModules.raspberry-pi-4
       self.nixosModules.core
+      self.nixosModules.hardening
       self.nixosModules.homeManagerCore
       self.nixosModules.tailscale
-      self.nixosModules.docker
+      self.nixosModules.podman
     ];
 
     nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
     networking.hostName = "raspberrypi";
     networking.networkmanager.enable = true;
 
-    # Disable nix-ld on aarch64 headless Pi unless needed; keep memory footprint lean
-    programs.nix-ld.enable = lib.mkForce false;
-
-    # Hardened SSH: key-only auth and no default initial password
+    # Hardened SSH: key-only auth (keys centralized in nixos/settings.nix) and no initial password
     users.users.${config.custom.username} = {
       extraGroups = ["networkmanager"];
       initialPassword = lib.mkForce null;
-      openssh.authorizedKeys.keys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINM5kUX2P605n93HxM5Af6+EsA8R/Hb+NqpiywKsNgye virgola@LaptopVirgola"
-      ];
     };
-    services.openssh.settings.PasswordAuthentication = config.custom.sshAuthorizedKeys == [];
+    services.openssh.settings.PasswordAuthentication = false;
 
     # sd-image.nix enables all-hardware (Rockchip/Allwinner modules like dw-hdmi that don't
     # exist in linux_rpi4) and profiles/base.nix enables ZFS (unnecessary kernel module build).

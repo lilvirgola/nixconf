@@ -15,8 +15,9 @@
       inputs.disko.nixosModules.disko
       ./_disko.nix
       self.nixosModules.core
+      self.nixosModules.hardening
       self.nixosModules.homeManagerCore
-      self.nixosModules.docker
+      self.nixosModules.podman
       self.nixosModules.tailscale
     ];
 
@@ -27,11 +28,12 @@
     boot.initrd.availableKernelModules = ["nvme" "xhci_pci" "ahci" "sd_mod" "virtio_pci"];
     boot.loader.systemd-boot.enable = true;
     boot.loader.systemd-boot.configurationLimit = 10;
+    boot.loader.systemd-boot.editor = false;
     boot.loader.efi.canTouchEfiVariables = true;
 
     # Hardened SSH: key-only auth and no default initial password
     users.users.${config.custom.username}.initialPassword = lib.mkForce null;
-    services.openssh.settings.PasswordAuthentication = config.custom.sshAuthorizedKeys == [];
+    services.openssh.settings.PasswordAuthentication = false;
 
     networking.firewall = {
       enable = true;
@@ -44,7 +46,6 @@
       htop
       tmux
       ncdu
-      docker-compose
     ];
   };
 }

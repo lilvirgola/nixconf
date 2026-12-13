@@ -6,9 +6,11 @@
   }: {
     imports = [
       self.nixosModules.homeManagerDesktop
+      self.nixosModules.workstationCli
     ];
 
     security.polkit.enable = true;
+    security.rtkit.enable = true;
 
     services.gnome.gnome-keyring.enable = true;
     services.gnome.gcr-ssh-agent.enable = false;
@@ -44,7 +46,10 @@
 
     services.pipewire = {
       enable = true;
-      alsa.enable = true;
+      alsa = {
+        enable = true;
+        support32Bit = true;
+      };
       pulse.enable = true;
     };
 
@@ -69,6 +74,7 @@
     environment.systemPackages = with pkgs; [
       self.packages.${pkgs.stdenv.hostPlatform.system}.myKitty
       self.packages.${pkgs.stdenv.hostPlatform.system}.keyhints
+      self.packages.${pkgs.stdenv.hostPlatform.system}.force-kill
       self.packages.${pkgs.stdenv.hostPlatform.system}.display-switch
       alacritty
       libsecret

@@ -22,12 +22,15 @@ fi
 
 # --- Ghidra: best effort only ---
 BIN=""
-
-if ls *_patched &>/dev/null; then
-    BIN=$(ls *_patched | head -n1)
+shopt -s nullglob
+patched_bins=(./*_patched)
+if [[ ${#patched_bins[@]} -gt 0 ]]; then
+    BIN="${patched_bins[0]#./}"
 else
-    BIN=$(file * 2>/dev/null | grep ELF | cut -d: -f1 | head -n1 || true)
+    BIN=$(file -- ./* 2>/dev/null | grep ELF | cut -d: -f1 | head -n1 || true)
+    BIN="${BIN#./}"
 fi
+shopt -u nullglob
 
 if [[ -n "$BIN" && -n "$GHIDRA_SCRIPT" ]]; then
     echo "[*] launching ghidra analysis for $BIN"

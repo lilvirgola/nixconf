@@ -46,77 +46,78 @@ for item in "${ITEMS[@]}"; do
   ROFI_INPUT+="$(printf "<span color='#89b4fa'><b>%-30s</b></span>  <span color='#cdd6f4'>%-38s</span>  <span color='#6c7086'>[%s]</span>\n" "$key" "$desc" "$cat")\n"
 done
 
-SELECTED=$(printf '%b' "$ROFI_INPUT" | rofi \
+SELECTED_IDX=$(printf '%b' "$ROFI_INPUT" | rofi \
   -dmenu \
   -i \
   -markup-rows \
+  -format i \
   -p "⌨ Shortcuts" \
   -mesg "<b>SUPER + H</b> • Type to filter • Enter runs action • Esc closes" \
   -theme "$KEYHINTS_ROFI_THEME" \
   || true)
 
-if [ -z "$SELECTED" ]; then
+if [ -z "$SELECTED_IDX" ] || ! [[ "$SELECTED_IDX" =~ ^[0-9]+$ ]]; then
   exit 0
 fi
 
-# Handle selected action
-if [[ "$SELECTED" == *"View Full Table Cheatsheet"* ]]; then
+# Index 0 is the persistent YAD table header row
+if [ "$SELECTED_IDX" -eq 0 ]; then
   show_yad_table
   exit 0
 fi
 
-# Match action from ITEMS
-for item in "${ITEMS[@]}"; do
-  IFS='|' read -r _ key desc action <<< "$item"
-  if [[ "$SELECTED" == *"$key"* ]]; then
-    case "$action" in
-      kitty)
-        kitty &
-        ;;
-      browser)
-        firefox &
-        ;;
-      files)
-        thunar &
-        ;;
-      launcher)
-        noctalia msg panel-toggle launcher || true
-        ;;
-      clipboard)
-        noctalia msg panel-toggle clipboard || true
-        ;;
-      control-center)
-        noctalia msg panel-toggle control-center || true
-        ;;
-      session)
-        noctalia msg panel-toggle session || true
-        ;;
-      lock)
-        noctalia msg session lock || true
-        ;;
-      screenshot-area)
-        grim -g "$(slurp)" - | swappy -f - &
-        ;;
-      screenshot-full)
-        mkdir -p "$HOME/Pictures/Screenshots"
-        grim "$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png" &
-        notify-send "Screenshot" "Saved full screen screenshot to ~/Pictures/Screenshots/"
-        ;;
-      screenshot-area-save)
-        mkdir -p "$HOME/Pictures/Screenshots"
-        grim -g "$(slurp)" "$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png" &
-        notify-send "Screenshot" "Saved area screenshot to ~/Pictures/Screenshots/"
-        ;;
-      keyhints)
-        show_yad_table
-        ;;
-      display-switch)
-        display-switch &
-        ;;
-      *)
-        notify-send "Keybinding" "$key: $desc" || true
-        ;;
-    esac
-    break
-  fi
-done
+ITEM_IDX=$((SELECTED_IDX - 1))
+if [ "$ITEM_IDX" -ge "${#ITEMS[@]}" ]; then
+  exit 0
+fi
+
+IFS='|' read -r _ key desc action <<< "${ITEMS[$ITEM_IDX]}"
+case "$action" in
+  kitty)
+    kitty &
+    ;;
+  browser)
+    firefox &
+    ;;
+  files)
+    thunar &
+    ;;
+  launcher)
+    noctalia msg panel-toggle launcher || true
+    ;;
+  clipboard)
+    noctalia msg panel-toggle clipboard || true
+    ;;
+  control-center)
+    noctalia msg panel-toggle control-center || true
+    ;;
+  session)
+    noctalia msg panel-toggle session || true
+    ;;
+  lock)
+    noctalia msg session lock || true
+    ;;
+  force-kill-pick)
+    force-kill pick &
+    ;;
+  screenshot-area)
+    "$KEYHINTS_SCREENSHOT_SWAPPY" &
+    ;;
+  screenshot-full)
+    "$KEYHINTS_SCREENSHOT_FULL" &
+    notify-send "Screenshot" "Saved full screen screenshot to ~/Pictures/Screenshots/"
+    ;;
+  screenshot-area-save)
+    "$KEYHINTS_SCREENSHOT_AREA" &
+    notify-send "Screenshot" "Saved area screenshot to ~/Pictures/Screenshots/"
+    ;;
+  keyhints)
+    show_yad_table
+    ;;
+  display-switch)
+    display-switch &
+    ;;
+  *)
+    notify-send "Keybinding" "$key: $desc" || true
+    ;;
+esac

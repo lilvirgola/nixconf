@@ -1,13 +1,13 @@
 {self, ...}: {
   flake.nixosModules.niri = {pkgs, ...}: {
     imports = [
+      self.nixosModules.displayManager
       self.nixosModules.noctalia
     ];
 
-    services.displayManager.sddm = {
-      enable = true;
-      wayland.enable = true;
-    };
+    environment.systemPackages = with pkgs; [
+      rofi
+    ];
 
     programs.niri = {
       enable = true;

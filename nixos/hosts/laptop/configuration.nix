@@ -1,9 +1,11 @@
 {self, ...}: {
   flake.nixosModules.laptopConfiguration = {pkgs, ...}: {
     imports = [
+      ./_acer-a715-42g.nix
       self.nixosModules.laptopHardware
       self.nixosModules.core
       self.nixosModules.hardening
+      self.nixosModules.opensnitch
       self.nixosModules.desktop
       self.nixosModules.mangowm
       self.nixosModules.wireguard
@@ -23,7 +25,6 @@
       self.nixosModules.emulation
       self.nixosModules.eac
       self.nixosModules.vr
-      self.nixosModules.android
     ];
 
     networking.hostName = "laptop";
@@ -31,9 +32,7 @@
     # Disable SSH server daemon on laptop by default
     services.openssh.enable = false;
 
-    # UEFI Bootloader
-    boot.loader.systemd-boot.enable = true;
-    boot.loader.systemd-boot.configurationLimit = 10;
+    # UEFI Bootloader (Lanzaboote manages boot entries & generation limit via secureBoot)
     boot.loader.systemd-boot.editor = false;
     boot.loader.efi.canTouchEfiVariables = true;
 

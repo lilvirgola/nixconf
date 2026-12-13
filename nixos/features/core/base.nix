@@ -10,7 +10,7 @@
     ];
 
     nix.gc = {
-      automatic = true;
+      automatic = lib.mkDefault true;
       dates = "weekly";
       options = "--delete-older-than 7d";
     };
@@ -24,9 +24,24 @@
       experimental-features = ["nix-command" "flakes"];
       min-free = 5 * 1024 * 1024 * 1024;
       max-free = 10 * 1024 * 1024 * 1024;
+      download-buffer-size = 268435456; # 256 MiB
+      builders-use-substitutes = true;
     };
 
-    zramSwap.enable = true;
+    zramSwap = {
+      enable = true;
+      algorithm = "zstd";
+      memoryPercent = 50;
+      priority = 100;
+    };
+
+    services.earlyoom = {
+      enable = true;
+      freeMemThreshold = 5;
+      freeSwapThreshold = 10;
+    };
+
+    boot.kernelModules = ["tcp_bbr"];
 
     time.timeZone = config.custom.timezone;
     i18n.defaultLocale = config.custom.locale;
@@ -63,26 +78,14 @@
       wget
       curl
       git
-      gh
       btop
-      fastfetch
       ripgrep
       fd
       fzf
       unzip
-      p7zip
       jq
       lsd
-      lolcat
-      gnupg
-      pinentry-curses
-      rbw
-      bitwarden-cli
       self.packages.${pkgs.stdenv.hostPlatform.system}.bootstrap
-      self.packages.${pkgs.stdenv.hostPlatform.system}.ninit
-      self.packages.${pkgs.stdenv.hostPlatform.system}.nbox
-      self.packages.${pkgs.stdenv.hostPlatform.system}.kssh
-      self.packages.${pkgs.stdenv.hostPlatform.system}.ssh-vault
       self.packages.${pkgs.stdenv.hostPlatform.system}.deploy
       pciutils
       usbutils
@@ -93,7 +96,6 @@
       ethtool
       iotop
       smartmontools
-      lynis
       nvd
       sops
       age
@@ -116,24 +118,69 @@
         PermitRootLogin = lib.mkDefault "no";
         PasswordAuthentication = lib.mkDefault false;
         KbdInteractiveAuthentication = lib.mkDefault false;
+        AllowUsers = lib.mkDefault [config.custom.username];
+        X11Forwarding = lib.mkDefault false;
+        AllowAgentForwarding = lib.mkDefault false;
+        AllowTcpForwarding = lib.mkDefault "local";
+        MaxAuthTries = lib.mkDefault 3;
+        LoginGraceTime = lib.mkDefault 30;
+        ClientAliveInterval = lib.mkDefault 300;
+        ClientAliveCountMax = lib.mkDefault 2;
+        UseDns = lib.mkDefault false;
       };
     };
 
-    security.sudo.execWheelOnly = true;
+    assertions = [
+      {
+        assertion =
+          !(config.services.openssh.enable && !(config.services.openssh.settings.PasswordAuthentication or false))
+          || (config.users.users.${config.custom.username}.openssh.authorizedKeys.keys != []);
+        message = "SSH is enabled with PasswordAuthentication disabled, but no authorized SSH keys are configured for ${config.custom.username}.";
+      }
+    ];
 
-    services.resolved.settings.Resolve = {
-      LLMNR = "false";
-      MulticastDNS = "false";
-      DNSOverTLS = "opportunistic";
+    security.sudo = {
+      execWheelOnly = true;
+      extraConfig = ''
+        Defaults timestamp_timeout=5
+        Defaults passwd_tries=3
+        Defaults lecture=never
+      '';
+    };
+
+    services.resolved = {
+      enable = lib.mkDefault true;
+      settings.Resolve = {
+        LLMNR = "false";
+        MulticastDNS = "false";
+        DNSOverTLS = "opportunistic";
+      };
     };
 
     boot.kernel.sysctl = {
+      # ZRAM-optimized VM & BBR networking performance
+      "vm.swappiness" = lib.mkDefault 180;
+      "vm.watermark_boost_factor" = 0;
+      "vm.watermark_scale_factor" = 125;
+      "vm.page-cluster" = 0;
+      "net.core.default_qdisc" = "fq";
+      "net.ipv4.tcp_congestion_control" = "bbr";
+
+      # Kernel & network security hardening
       "kernel.kexec_load_disabled" = lib.mkDefault 1;
       "kernel.kptr_restrict" = 2;
+      "kernel.dmesg_restrict" = 1;
+      "kernel.unprivileged_bpf_disabled" = 1;
+      "kernel.sysrq" = 176;
       "fs.protected_fifos" = 2;
       "fs.protected_regular" = 2;
+      "fs.suid_dumpable" = 0;
       "net.core.bpf_jit_harden" = 2;
       "dev.tty.ldisc_autoload" = 0;
+      "net.ipv4.tcp_syncookies" = 1;
+      "net.ipv4.icmp_echo_ignore_broadcasts" = 1;
+      "net.ipv4.icmp_ignore_bogus_error_responses" = 1;
+      "net.ipv4.tcp_rfc1337" = 1;
       "net.ipv4.conf.all.accept_redirects" = 0;
       "net.ipv4.conf.default.accept_redirects" = 0;
       "net.ipv6.conf.all.accept_redirects" = 0;
@@ -146,16 +193,37 @@
       "net.ipv4.conf.default.log_martians" = 1;
     };
 
-    boot.blacklistedKernelModules = ["dccp" "sctp" "rds" "tipc"];
+    boot.blacklistedKernelModules = [
+      "dccp"
+      "sctp"
+      "rds"
+      "tipc"
+      "appletalk"
+      "ax25"
+      "netrom"
+      "rose"
+      "atm"
+      "cramfs"
+      "freevxfs"
+      "jffs2"
+      "hfs"
+      "hfsplus"
+    ];
 
     services.journald.settings.Journal = {
       SystemMaxUse = "500M";
     };
 
-    systemd.coredump.settings.Coredump = {
-      MaxUse = "200M";
-      ProcessSizeMax = "1G";
-    };
+    systemd.coredump.settings.Coredump =
+      if config.custom.enableCoredumps
+      then {
+        MaxUse = "200M";
+        ProcessSizeMax = "1G";
+      }
+      else {
+        Storage = "none";
+        ProcessSizeMax = "0";
+      };
 
     system.activationScripts.diff = {
       supportsDryActivation = true;
@@ -167,27 +235,6 @@
         fi
       '';
     };
-
-    programs.nix-ld = {
-      enable = true;
-      libraries = with pkgs; [
-        stdenv.cc.cc
-        zlib
-        zstd
-        xz
-        bzip2
-        openssl
-        curl
-        glib
-        libxml2
-        sqlite
-        ncurses
-        expat
-        util-linux
-      ];
-    };
-
-    services.envfs.enable = true;
 
     system.stateVersion = "26.05";
   };

@@ -18,6 +18,14 @@ in {
   programs.zsh = {
     enable = true;
     enableCompletion = true;
+    completionInit = ''
+      autoload -Uz compinit
+      if [[ -n ''${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
+        compinit
+      else
+        compinit -C
+      fi
+    '';
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
 
@@ -35,18 +43,10 @@ in {
       custom = "${agnosterzak}/share/oh-my-zsh/custom";
       plugins = [
         "git"
-        "docker"
-        "docker-compose"
-        "gh"
         "sudo"
         "extract"
         "colored-man-pages"
-        "copypath"
-        "copyfile"
         "systemd"
-        "python"
-        "rust"
-        "golang"
       ];
     };
 
@@ -56,7 +56,7 @@ in {
       (builtins.readFile ./scripts/pr-merge.zsh)
       ''
         # Fastfetch with random ascii-cat logo piped to lolcat (top-level interactive terminals only)
-        if [[ -o interactive && -t 1 && -z "''${VSCODE_INJECTION:-}" && -z "''${ANTIGRAVITY_AGENT:-}" && "$SHLVL" -eq 1 ]]; then
+        if [[ -o interactive && -t 1 && -z "''${VSCODE_INJECTION:-}" && -z "''${ANTIGRAVITY_AGENT:-}" && "$SHLVL" -eq 1 ]] && command -v fastfetch >/dev/null 2>&1; then
           FASTFETCH_CONFIG="${fastfetchConfig}"
           CAT_DIR="$HOME/ascii-cats"
           if [ ! -d "$CAT_DIR" ] || ! ls "$CAT_DIR"/*.txt >/dev/null 2>&1; then

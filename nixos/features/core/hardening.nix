@@ -2,18 +2,14 @@
   flake.nixosModules.hardening = {
     config,
     lib,
-    pkgs,
     ...
   }: {
     imports = [
       inputs.sops-nix.nixosModules.sops
     ];
 
-    # Interactive per-process outbound firewall (GUI autostarted in MangoWM)
-    services.opensnitch.enable = true;
-    environment.systemPackages = with pkgs; [
-      opensnitch-ui
-    ];
+    # Protect SSH against brute-force attempts whenever sshd is active
+    services.fail2ban.enable = lib.mkDefault config.services.openssh.enable;
 
     # Targeted kernel audit logging (low-noise rules for auth, sudo, identity, priv-esc)
     security.auditd.enable = true;
