@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  osConfig,
   ...
 }: let
   agnosterzak = pkgs.callPackage ./theme.nix {};
@@ -18,6 +19,9 @@ in {
   programs.zsh = {
     enable = true;
     enableCompletion = true;
+    sessionVariables = lib.optionalAttrs ((osConfig.programs.nh.enable or false) && (osConfig.programs.nh.flake or null) != null) {
+      NH_FLAKE = osConfig.programs.nh.flake;
+    };
     completionInit = ''
       autoload -Uz compinit
       if [[ -n ''${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
