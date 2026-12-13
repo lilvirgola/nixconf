@@ -1,5 +1,36 @@
 {
-  perSystem = {pkgs, ...}: {
+  perSystem = {
+    pkgs,
+    lib,
+    ...
+  }: let
+    nixFileset = lib.fileset.fileFilter (f: f.hasExt "nix") ../.;
+    nixSrc = lib.fileset.toSource {
+      root = ../.;
+      fileset = nixFileset;
+    };
+    nixLintSrc = lib.fileset.toSource {
+      root = ../.;
+      fileset = lib.fileset.unions [
+        nixFileset
+        ../statix.toml
+      ];
+    };
+    pySrc = lib.fileset.toSource {
+      root = ../.;
+      fileset = lib.fileset.fileFilter (f: f.hasExt "py") ../packages;
+    };
+    shSrc = lib.fileset.toSource {
+      root = ../.;
+      fileset = lib.fileset.unions [
+        ../bootstrap.sh
+        ../.githooks/pre-commit
+        ../.githooks/pre-push
+        ../assets/pwn/pwninit-ghidra.sh
+        (lib.fileset.fileFilter (f: f.hasExt "sh") ../packages)
+      ];
+    };
+  in {
     formatter = pkgs.alejandra;
 
     devShells.default = pkgs.mkShell {
@@ -24,7 +55,7 @@
         pkgs.runCommand "nix-fmt-check" {
           nativeBuildInputs = [pkgs.alejandra];
         } ''
-          if ! alejandra --check ${../.} 2>&1; then
+          if ! alejandra --check ${nixSrc} 2>&1; then
             echo
             echo "Nix files are not alejandra-clean. Fix with: nix fmt"
             exit 1
@@ -36,8 +67,8 @@
         pkgs.runCommand "nix-lint-check" {
           nativeBuildInputs = [pkgs.statix pkgs.deadnix];
         } ''
-          statix check -c ${../statix.toml} ${../.}
-          deadnix --fail ${../.}
+          statix check -c ${nixLintSrc}/statix.toml ${nixLintSrc}
+          deadnix --fail ${nixLintSrc}
           touch $out
         '';
 
@@ -45,7 +76,7 @@
         pkgs.runCommand "python-lint-check" {
           nativeBuildInputs = [pkgs.ruff];
         } ''
-          ruff check --cache-dir=/tmp/ruff-cache ${../packages}
+          ruff check --cache-dir=/tmp/ruff-cache ${pySrc}/packages
           touch $out
         '';
 
@@ -54,11 +85,11 @@
           nativeBuildInputs = [pkgs.shellcheck pkgs.findutils];
         } ''
           shellcheck --severity=warning \
-            ${../bootstrap.sh} \
-            ${../.githooks/pre-commit} \
-            ${../.githooks/pre-push} \
-            ${../assets/pwn/pwninit-ghidra.sh}
-          find ${../packages} -name '*.sh' -exec shellcheck --severity=warning {} +
+            ${shSrc}/bootstrap.sh \
+            ${shSrc}/.githooks/pre-commit \
+            ${shSrc}/.githooks/pre-push \
+            ${shSrc}/assets/pwn/pwninit-ghidra.sh
+          find ${shSrc}/packages -name '*.sh' -exec shellcheck --severity=warning {} +
           touch $out
         '';
     };

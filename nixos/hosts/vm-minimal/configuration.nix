@@ -32,10 +32,8 @@
 
     services.qemuGuest.enable = true;
 
-    users.users.${config.custom.username} = {
-      initialPassword = lib.mkForce null;
-      password = "nixos";
-    };
+    users.users.${config.custom.username}.initialPassword = lib.mkForce "nixos";
+    users.users."root".hashedPassword = "!";
 
     virtualisation.vmVariant = {
       virtualisation.memorySize = 2048;

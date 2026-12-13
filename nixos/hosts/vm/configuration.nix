@@ -36,12 +36,9 @@
 
     networking.hostName = "vm";
 
-    # Ensure password works in the VM even if nixos.qcow2 already exists
-    users.users.${config.custom.username} = {
-      initialPassword = lib.mkForce null;
-      password = "nixos";
-    };
-    users.users."root".password = "nixos";
+    # Set initial VM user password on first boot (lock root login)
+    users.users.${config.custom.username}.initialPassword = lib.mkForce "nixos";
+    users.users."root".hashedPassword = "!";
 
     # VM runner configuration (applied when running ./result/bin/run-nixos-vm)
     virtualisation.vmVariant = {
@@ -58,9 +55,5 @@
       WLR_NO_HARDWARE_CURSORS = "1";
       WLR_RENDERER_ALLOW_SOFTWARE = "1";
     };
-
-    environment.systemPackages = with pkgs; [
-      vscode
-    ];
   };
 }

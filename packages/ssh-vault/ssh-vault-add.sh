@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+umask 077
+
 key_path=""
 key_name=""
 force=false
@@ -97,13 +99,8 @@ if command -v bw >/dev/null 2>&1; then
     fi
   fi
 
-  bw_session_args=()
-  if [[ -n "${BW_SESSION:-}" ]]; then
-    bw_session_args=(--session "$BW_SESSION")
-  fi
-
   if [[ "$bw_status" == "unlocked" ]]; then
-    existing_id="$(bw list items --search "$key_name" "${bw_session_args[@]}" 2>/dev/null | jq -r --arg n "$key_name" '.[] | select(.name==$n) | .id' 2>/dev/null | head -n1 || true)"
+    existing_id="$(bw list items --search "$key_name" 2>/dev/null | jq -r --arg n "$key_name" '.[] | select(.name==$n) | .id' 2>/dev/null | head -n1 || true)"
     if [[ -n "$existing_id" && "$existing_id" != "null" && "$force" != true ]]; then
       echo -n "[?] Item '$key_name' already exists in vault (ID: $existing_id). Overwrite? [y/N]: "
       read -r ans
@@ -126,11 +123,11 @@ if command -v bw >/dev/null 2>&1; then
       }')"
 
     if [[ -n "$existing_id" && "$existing_id" != "null" ]]; then
-      if printf '%s' "$item_json" | jq --arg id "$existing_id" '.id = $id' | bw encode | bw edit item "$existing_id" "${bw_session_args[@]}" >/dev/null; then
+      if printf '%s' "$item_json" | jq --arg id "$existing_id" '.id = $id' | bw encode | bw edit item "$existing_id" >/dev/null; then
         saved=true
       fi
     else
-      if printf '%s' "$item_json" | bw encode | bw create item "${bw_session_args[@]}" >/dev/null; then
+      if printf '%s' "$item_json" | bw encode | bw create item >/dev/null; then
         saved=true
       fi
     fi

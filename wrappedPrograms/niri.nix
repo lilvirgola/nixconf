@@ -8,28 +8,25 @@
     noctalia = lib.getExe self'.packages.myNoctalia;
     kitty = lib.getExe self'.packages.myKitty;
     keyhints = lib.getExe self'.packages.keyhints;
+    forceKill = lib.getExe self'.packages.force-kill;
     displaySwitch = lib.getExe self'.packages.display-switch;
     firefox = lib.getExe pkgs.firefox;
     thunar = lib.getExe pkgs.thunar;
-    grim = lib.getExe pkgs.grim;
-    slurp = lib.getExe pkgs.slurp;
-    swappy = lib.getExe pkgs.swappy;
-    jq = lib.getExe pkgs.jq;
 
-    forceKill = pkgs.writeShellScript "niri-force-kill" ''
-      pid=$(niri msg -j focused-window | ${jq} -r '.pid // empty')
-      [ -n "$pid" ] && kill -9 "$pid"
+    helpers = import ./_helpers.nix {inherit pkgs lib;};
+    inherit (helpers) screenshotSwappy screenshotFull screenshotArea;
+
+    opensnitchAutostart = pkgs.writeShellScript "niri-opensnitch-autostart" ''
+      if command -v opensnitch-ui >/dev/null 2>&1; then
+        exec opensnitch-ui --background
+      fi
     '';
-    screenshotSwappy = pkgs.writeShellScript "niri-screenshot-swappy" ''
-      ${grim} -g "$(${slurp})" - | ${swappy} -f -
-    '';
-    screenshotFull = pkgs.writeShellScript "niri-screenshot-full" ''
-      mkdir -p ~/Pictures/Screenshots
-      ${grim} "$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png"
-    '';
-    screenshotArea = pkgs.writeShellScript "niri-screenshot-area" ''
-      mkdir -p ~/Pictures/Screenshots
-      ${grim} -g "$(${slurp})" "$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png"
+
+    idleAutostart = pkgs.writeShellScript "niri-swayidle" ''
+      exec ${lib.getExe pkgs.swayidle} -w \
+        timeout 900 '${noctalia} msg session lock' \
+        timeout 1800 'systemctl suspend-then-hibernate || systemctl suspend' \
+        before-sleep '${noctalia} msg session lock'
     '';
   in {
     packages.myNiri = inputs.wrapper-modules.wrappers.niri.wrap {
@@ -38,7 +35,10 @@
         spawn-at-startup = [
           noctalia
           "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1"
-          "${lib.getExe pkgs.wl-clip-persist} --clipboard both"
+          "${lib.getExe pkgs.wl-clip-persist} --clipboard regular"
+          "${opensnitchAutostart}"
+          "${idleAutostart}"
+          (lib.getExe pkgs.wayland-pipewire-idle-inhibit)
         ];
 
         xwayland-satellite.path = lib.getExe pkgs.xwayland-satellite;
@@ -64,7 +64,8 @@
 
           # Windows & Columns
           "Mod+Q".close-window = [];
-          "Mod+Shift+Q".spawn-sh = toString forceKill;
+          "Mod+Shift+Q".spawn-sh = "${forceKill} focused";
+          "Mod+Ctrl+Q".spawn-sh = "${forceKill} pick";
           "Mod+F".fullscreen-window = [];
           "Mod+Space".toggle-window-floating = [];
           "Mod+R".switch-preset-column-width = [];

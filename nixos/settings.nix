@@ -27,8 +27,15 @@
         type = lib.types.listOf lib.types.str;
         default = [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKXpAYYAl+vHTkska3A+8YQG7SWLjw8UUSRNnwS0RfNo virgola@virgola-laptop"
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINM5kUX2P605n93HxM5Af6+EsA8R/Hb+NqpiywKsNgye virgola@LaptopVirgola"
         ];
         description = "SSH public keys authorized for the primary user account.";
+      };
+
+      enableCoredumps = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Whether to persist systemd core dumps to disk (disable on production hosts to avoid leaking secrets; enable temporarily for debugging/CTF).";
       };
 
       enableCuda = lib.mkOption {

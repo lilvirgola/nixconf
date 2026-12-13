@@ -29,8 +29,11 @@
       };
     };
 
-    # Ensure mDNS discovery port is open even on hosts without printing enabled
-    services.avahi.openFirewall = lib.mkDefault true;
+    # Ensure mDNS discovery port is enabled and open even on hosts without printing
+    services.avahi = {
+      enable = lib.mkDefault true;
+      openFirewall = lib.mkDefault true;
+    };
 
     # Virtual desktop overlay and OpenVR-to-OpenXR compatibility
     environment.systemPackages = with pkgs; [

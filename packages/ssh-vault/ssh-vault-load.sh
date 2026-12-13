@@ -45,6 +45,6 @@ if [[ -z "$key_data" ]]; then
   exit 1
 fi
 
-echo "$key_data" | ssh-add -
-echo "[+] SSH key '$key_name' loaded into ssh-agent successfully!"
+printf '%s\n' "$key_data" | ssh-add -t 3600 -
+echo "[+] SSH key '$key_name' loaded into ssh-agent (1h TTL)!"
 ssh-add -l

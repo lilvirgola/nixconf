@@ -22,15 +22,15 @@
         users = [config.custom.username];
         commands = [
           {
-            command = "${pkgs.systemd}/bin/systemctl start ollama";
+            command = "${config.systemd.package}/bin/systemctl start ollama";
             options = ["NOPASSWD"];
           }
           {
-            command = "${pkgs.systemd}/bin/systemctl stop ollama";
+            command = "${config.systemd.package}/bin/systemctl stop ollama";
             options = ["NOPASSWD"];
           }
           {
-            command = "${pkgs.systemd}/bin/systemctl restart ollama";
+            command = "${config.systemd.package}/bin/systemctl restart ollama";
             options = ["NOPASSWD"];
           }
         ];

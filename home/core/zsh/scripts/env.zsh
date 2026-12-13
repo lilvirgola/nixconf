@@ -1,13 +1,15 @@
 export PATH="$HOME/.local/bin:$HOME/go/bin:$PATH"
-export GPG_TTY=$(tty)
-export DOCKER_HOST="unix://${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock"
-export PODMAN_COMPOSE_WARNING_LOGS=false
+[[ -n "${TTY:-}" ]] && export GPG_TTY="$TTY"
 
-if [[ -z "$SSH_AUTH_SOCK" ]]; then
-  user_runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-  if [[ -S "$user_runtime/ssh-agent" ]]; then
-    export SSH_AUTH_SOCK="$user_runtime/ssh-agent"
-  fi
+user_runtime="${XDG_RUNTIME_DIR:-/run/user/$UID}"
+
+if [[ -S "$user_runtime/podman/podman.sock" ]]; then
+  export DOCKER_HOST="unix://$user_runtime/podman/podman.sock"
+  export PODMAN_COMPOSE_WARNING_LOGS=false
+fi
+
+if [[ -z "${SSH_AUTH_SOCK:-}" && -S "$user_runtime/ssh-agent" ]]; then
+  export SSH_AUTH_SOCK="$user_runtime/ssh-agent"
 fi
 
 unalias open 2>/dev/null
