@@ -214,16 +214,17 @@
       SystemMaxUse = "500M";
     };
 
-    systemd.coredump.settings.Coredump =
-      if config.custom.enableCoredumps
-      then {
+    systemd.coredump = {
+      enable = config.custom.enableCoredumps;
+      settings.Coredump = lib.mkIf config.custom.enableCoredumps {
         MaxUse = "200M";
         ProcessSizeMax = "1G";
-      }
-      else {
-        Storage = "none";
-        ProcessSizeMax = "0";
       };
+    };
+
+    systemd.settings.Manager = lib.mkIf (!config.custom.enableCoredumps) {
+      DefaultLimitCORE = 0;
+    };
 
     system.activationScripts.diff = {
       supportsDryActivation = true;
