@@ -4,7 +4,18 @@
     lib,
     pkgs,
     ...
-  }: {
+  }: let
+    chiakiNg = pkgs.chiaki-ng.overrideAttrs (old: {
+      # Upstream nixpkgs wraps nanopb_generator.py in a bash wrapper; execute it directly instead of via python3.
+      postPatch =
+        (old.postPatch or "")
+        + ''
+          substituteInPlace lib/protobuf/CMakeLists.txt \
+            --replace-fail 'COMMAND ''${GEN_PREFIX} "''${PYTHON_EXECUTABLE}" "''${NANOPB_GENERATOR_PY}"' \
+                           'COMMAND ''${GEN_PREFIX} "''${NANOPB_GENERATOR_PY}"'
+        '';
+    });
+  in {
     imports = [
       inputs.nix-gaming.nixosModules.platformOptimizations
     ];
@@ -25,7 +36,7 @@
     environment.systemPackages = with pkgs; [
       heroic
       lutris
-      chiaki-ng
+      chiakiNg
       prismlauncher
       mangohud
       protontricks
