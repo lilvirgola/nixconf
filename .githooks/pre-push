@@ -7,13 +7,17 @@ cd "$repo_root"
 zero_sha="0000000000000000000000000000000000000000"
 saw_refs=0
 has_push=0
+pushing_main=0
 
 if [ ! -t 0 ]; then
-  while read -r _local_ref local_sha _remote_ref _remote_sha || [ -n "${local_sha:-}" ]; do
+  while read -r _local_ref local_sha remote_ref _remote_sha || [ -n "${local_sha:-}" ]; do
     [ -z "$local_sha" ] && continue
     saw_refs=1
     if [ "$local_sha" != "$zero_sha" ]; then
       has_push=1
+      if [ "$remote_ref" = "refs/heads/main" ] || [ "$remote_ref" = "refs/heads/master" ]; then
+        pushing_main=1
+      fi
     fi
   done
   if [ "$saw_refs" -eq 1 ] && [ "$has_push" -eq 0 ]; then
@@ -35,11 +39,12 @@ fi
 echo "pre-push: running nix flake check..."
 nix flake check
 
-mapfile -t hosts < <(nix eval --raw .#nixosConfigurations --apply 'hosts: builtins.concatStringsSep "\n" (builtins.attrNames hosts)')
-for host in "${hosts[@]}"; do
-  [ -z "$host" ] && continue
-  echo "Evaluating nixosConfigurations.${host}..."
-  nix eval ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath" >/dev/null
-done
+if [ "$pushing_main" -eq 1 ] || [ "${PRE_PUSH_FULL:-0}" = "1" ]; then
+  echo "pre-push: evaluating all NixOS configurations..."
+  nix eval --json .#nixosConfigurations \
+    --apply 'builtins.mapAttrs (_: h: h.config.system.build.toplevel.drvPath)' >/dev/null
+else
+  echo "pre-push: PR branch detected — skipping local multi-host eval (handled by CI; set PRE_PUSH_FULL=1 to force)."
+fi
 
 echo "pre-push: all CI checks passed!"
