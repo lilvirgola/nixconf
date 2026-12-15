@@ -1,16 +1,14 @@
 name: "Nix Flake Check"
 
 on:
-  push:
+  pull_request:
     branches:
       - main
-  pull_request:
-  workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: false
-        default: ""
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions: {}
 
@@ -23,7 +21,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Install Nix
@@ -37,7 +34,16 @@ jobs:
 
       - name: Evaluate all NixOS configurations
         run: |
-          for host in laptop desktop vm vm-minimal server raspberrypi iso; do
-            echo "Evaluating nixosConfigurations.$host..."
-            nix eval ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
-          done
+          nix eval --json .#nixosConfigurations \
+            --apply 'builtins.mapAttrs (_: h: h.config.system.build.toplevel.drvPath)'
+
+      - name: Build and test custom packages
+        run: |
+          nix build --no-link \
+            .#bootstrap \
+            .#display-switch \
+            .#kssh \
+            .#nbox \
+            .#ninit \
+            .#force-kill \
+            .#keyhints

@@ -39,7 +39,7 @@ _setup_ssh_hosts() {
     while IFS= read -r line; do
       if [[ "$line" == [Hh][Oo][Ss][Tt][[:space:]]* ]]; then
         parts=(${=line})
-        for host in "${parts[@]:1}"; do
+        for host in "${(@)parts[2,-1]}"; do
           [[ "$host" == *[*?]* ]] && continue
           _all_hosts+=("$host")
         done
@@ -49,7 +49,7 @@ _setup_ssh_hosts() {
 
   if [[ -r "$HOME/.ssh/known_hosts" ]]; then
     while IFS= read -r line; do
-      [[ -z "$line" || "$line" == [|#]* ]] && continue
+      [[ -z "$line" || "$line" == \|* || "$line" == \#* ]] && continue
       first="${line%% *}"
       for field in ${(s:,:)first}; do
         field="${field#\[}"
@@ -64,7 +64,7 @@ _setup_ssh_hosts() {
       line="${line#"${line%%[![:space:]]*}"}"
       if [[ "$line" == hostname[[:space:]]* ]]; then
         parts=(${=line})
-        for host in "${parts[@]:1}"; do
+        for host in "${(@)parts[2,-1]}"; do
           [[ "$host" == *[*?]* ]] && continue
           _all_hosts+=("$host")
         done

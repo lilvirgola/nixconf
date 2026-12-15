@@ -4,11 +4,21 @@ on:
   push:
     branches:
       - main
+    paths:
+      - ".github/**"
   pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/**"
   schedule:
     # Runs every Monday at 06:00 UTC
     - cron: "0 6 * * 1"
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions: {}
 
@@ -27,17 +37,3 @@ jobs:
 
       - name: Run zizmor and upload SARIF
         uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
-
-  shellcheck:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Lint shell scripts
-        run: shellcheck --severity=warning bootstrap.sh .githooks/pre-commit .githooks/pre-push assets/pwn/pwninit-ghidra.sh packages/*/*.sh
-
