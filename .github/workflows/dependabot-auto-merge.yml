@@ -1,41 +1,118 @@
 name: "Dependabot Auto-Merge"
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
-    branches:
-      - main
+  schedule:
+    # Runs Mondays after Dependabot (06:00 Europe/Rome across CEST and CET)
+    - cron: "30 5 * * 1"
+    - cron: "30 6 * * 1"
+  workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 permissions: {}
 
 jobs:
   dependabot-auto-merge:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
     permissions:
       contents: write
       pull-requests: write
     steps:
-      - name: Fetch Dependabot metadata
-        id: metadata
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-        with:
-          compat-lookup: true
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Enable auto-merge for compatible patch/minor updates
-        if: >-
-          (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
-           steps.metadata.outputs.update-type == 'version-update:semver-minor') &&
-          fromJSON(steps.metadata.outputs.compatibility-score || '0') >= 80
+      - name: Enable auto-merge for compatible Dependabot PRs
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMPAT_SCORE: ${{ steps.metadata.outputs.compatibility-score }}
-          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+          REPO: ${{ github.repository }}
         run: |
-          echo "Enabling auto-merge ($UPDATE_TYPE, compatibility score: ${COMPAT_SCORE}%)"
-          gh pr merge --auto --squash --delete-branch "$PR_URL"
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import urllib.parse
+          import urllib.request
+
+          repo = os.environ["REPO"]
+          raw = subprocess.check_output(
+              [
+                  "gh",
+                  "pr",
+                  "list",
+                  "--repo",
+                  repo,
+                  "--author",
+                  "app/dependabot",
+                  "--state",
+                  "open",
+                  "--json",
+                  "number,url,body,autoMergeRequest",
+              ],
+              text=True,
+          )
+          prs = json.loads(raw)
+          if not prs:
+              print("No open Dependabot PRs found.")
+              raise SystemExit(0)
+
+          badge_re = re.compile(
+              r"https://dependabot-badges\.githubapp\.com/badges/compatibility_score\?[^\s)\"']+"
+          )
+          major_re = re.compile(r"^v?(\d+)")
+          score_re = re.compile(r"<title>compatibility:\s*(\d+)%</title>")
+
+          def major_of(ver: str) -> str | None:
+              m = major_re.match(ver.strip())
+              return m.group(1) if m else None
+
+          for pr in prs:
+              num = pr["number"]
+              url = pr["url"]
+              if pr.get("autoMergeRequest"):
+                  print(f"PR #{num}: auto-merge already enabled, skipping.")
+                  continue
+
+              badges = badge_re.findall(pr.get("body") or "")
+              if not badges:
+                  print(f"PR #{num}: no compatibility badge found, leaving for manual review.")
+                  continue
+
+              eligible = True
+              for badge_url in badges:
+                  qs = urllib.parse.parse_qs(urllib.parse.urlparse(badge_url).query)
+                  prev_v = (qs.get("previous-version") or [""])[0]
+                  new_v = (qs.get("new-version") or [""])[0]
+                  prev_m, new_m = major_of(prev_v), major_of(new_v)
+                  if not prev_m or not new_m or prev_m != new_m:
+                      print(f"PR #{num}: major/unparsed version bump ({prev_v} -> {new_v}), skipping.")
+                      eligible = False
+                      break
+
+                  try:
+                      with urllib.request.urlopen(badge_url, timeout=15) as resp:
+                          svg = resp.read().decode("utf-8", errors="replace")
+                  except Exception as exc:
+                      print(f"PR #{num}: failed to fetch badge ({exc}), skipping.")
+                      eligible = False
+                      break
+
+                  m = score_re.search(svg)
+                  if not m:
+                      print(f"PR #{num}: compatibility score unknown, skipping.")
+                      eligible = False
+                      break
+
+                  score = int(m.group(1))
+                  if score < 80:
+                      print(f"PR #{num}: compatibility score {score}% < 80%, skipping.")
+                      eligible = False
+                      break
+
+                  print(f"PR #{num}: {prev_v} -> {new_v} compatibility {score}% OK.")
+
+              if eligible:
+                  print(f"PR #{num}: enabling squash auto-merge.")
+                  subprocess.check_call(
+                      ["gh", "pr", "merge", url, "--auto", "--squash", "--delete-branch"]
+                  )
+          PY
