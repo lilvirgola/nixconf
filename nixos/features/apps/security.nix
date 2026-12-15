@@ -80,7 +80,6 @@
       postman
       gobuster
       ngrok
-      self.packages.${pkgs.stdenv.hostPlatform.system}.tunnelmole
 
       # Cryptography & Mathematical Analysis
       sage

@@ -30,7 +30,7 @@ Run `bootstrap list` (or `nix run .#bootstrap -- list`) to inspect host metadata
 | `nixos/hosts/<name>/` | Host composition, hardware scan, `_disko.nix`, board-specific `_*.nix` quirks, `host.json` | `default.nix` and `configuration.nix` only (`_*` skipped) |
 | `home/` | Home Manager dotfiles (`core.nix`, `desktop.nix`, `vr.nix`) reading `osConfig.custom.*` | No (imported by NixOS modules) |
 | `wrappedPrograms/` | Standalone wrapped binaries (`myMango`, `myNiri`, `myNoctalia`, `myKitty`) plus `_keybindings.nix` and `_helpers.nix` | Yes (`_*` skipped) |
-| `packages/` | Custom packages (`bootstrap`, `deploy`, `display-switch`, `force-kill`, `keyhints`, `kssh`, `mtp`, `nbox`, `ninit`, `pinggy`, `playit`, `ssh-vault`, `tunnelmole`) | Yes (`_*` skipped) |
+| `packages/` | Custom packages (`bootstrap`, `deploy`, `display-switch`, `force-kill`, `keyhints`, `kssh`, `mtp`, `nbox`, `ninit`, `pinggy`, `playit`, `ssh-vault`) | Yes (`_*` skipped) |
 | `templates/` | Per-project devShell templates used by `ninit` and `nix flake init` | No (exported via `lib/templates.nix`) |
 | `lib/` | `flake-parts` systems (`parts.nix`), formatter and checks (`fmt.nix`), template map (`templates.nix`) | Yes |
 | `assets/` | Static configs and helper scripts referenced by Nix modules (Kitty SSH configs, fastfetch config, ASCII cats, pwn helpers) | No |
