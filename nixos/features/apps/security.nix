@@ -19,16 +19,12 @@
     pwninitGhidra = pkgs.writeShellScriptBin "pwninit-ghidra" (
       builtins.replaceStrings ["@templatePath@"] ["${../../../assets/pwn/pwninit-template.py}"] (builtins.readFile ../../../assets/pwn/pwninit-ghidra.sh)
     );
+
+    pwninitPkg = pkgs.pwninit.overrideAttrs (old: {
+      buildInputs = (old.buildInputs or []) ++ [pkgs.zstd];
+    });
   in {
     users.users.${config.custom.username}.extraGroups = ["wireshark"];
-
-    nixpkgs.overlays = [
-      (final: prev: {
-        pwninit = prev.pwninit.overrideAttrs (old: {
-          buildInputs = (old.buildInputs or []) ++ [final.zstd];
-        });
-      })
-    ];
 
     # Enables Wireshark with dumpcap permissions for users in the "wireshark" group
     programs.wireshark = {
@@ -48,7 +44,7 @@
       # Debuggers, Binary Exploitation (Pwn) & Reverse Engineering
       gdb
       inputs.pwndbg.packages.${pkgs.stdenv.hostPlatform.system}.default
-      pwninit
+      pwninitPkg
       pwninitGhidra
       python3Packages.pwntools
       python3Packages.ropper

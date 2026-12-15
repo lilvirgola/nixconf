@@ -1,127 +1,82 @@
 # nixconf
 
-[![NixOS Unstable](https://img.shields.io/badge/NixOS-unstable-blue.svg?logo=nixos&logoColor=white)](https://nixos.org)
-[![Architecture](https://img.shields.io/badge/Architecture-Flake--Parts%20%2B%20Home%20Manager-7c5295.svg)](https://flake.parts)
-[![Compositor](https://img.shields.io/badge/Compositor-MangoWM%20(Wayland)-orange.svg)](https://github.com/BirdeeHub/nix-wrapper-modules)
-[![Formatter](https://img.shields.io/badge/Formatter-Alejandra-brightgreen.svg)](https://github.com/kamadorueda/alejandra)
+NixOS and Home Manager flake for physical workstations, VMs, headless servers, a Raspberry Pi 4, and a custom rescue ISO.
 
-NixOS and Home Manager flake configuration for workstations, VMs, headless servers, a Raspberry Pi 4, and a custom rescue ISO.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for where modules belong and how to extend or refactor the configuration. See [INSTALL.md](./INSTALL.md) for fresh installations, Secure Boot setup, and recovery.
 
 ## Hosts
 
-| Host | Arch | Role | Disk / Boot |
+| Host | Arch | Role | Disk and boot |
 | :--- | :--- | :--- | :--- |
-| `laptop` | `x86_64-linux` | Primary laptop (AMD + Nvidia PRIME, MangoWM, gaming, security) | UEFI systemd-boot, LUKS + Btrfs (`_disko.nix` for fresh installs) |
-| `desktop` | `x86_64-linux` | Workstation without laptop or Nvidia quirks | UEFI systemd-boot, Btrfs via `disko` |
-| `vm` | `x86_64-linux` | Graphical QEMU/KVM VM (MangoWM, SPICE, VS Code Server) | GRUB, `qemu-guest`, `_disko.nix` available |
-| `vm-minimal` | `x86_64-linux` | Headless CLI-only VM for fast evaluation and testing | GRUB + EFI, `disko` ext4 |
-| `server` | `x86_64-linux` | Headless homelab server (Docker, Tailscale, hardened SSH) | UEFI systemd-boot, `disko` Btrfs |
-| `raspberrypi` | `aarch64-linux` | Raspberry Pi 4 headless server (`nixos-hardware` + SD image) | `sd-image-aarch64` (`nix build .#raspberrypi-sd`) |
-| `iso` | `x86_64-linux` | Custom live/rescue USB with `disko`, `ninit`, `kssh`, disk tools | Bootable ISO (`nix build .#iso`) |
+| `laptop` | `x86_64-linux` | Acer Aspire 7 A715-42G, AMD and Nvidia PRIME, MangoWM, gaming, security | Lanzaboote Secure Boot, `eacnix`, LUKS Btrfs and swap |
+| `desktop` | `x86_64-linux` | Workstation without laptop or Nvidia quirks, MangoWM | `systemd-boot`, `disko` Btrfs |
+| `vm` | `x86_64-linux` | Graphical QEMU/KVM VM with MangoWM, SPICE, and VS Code Server | GRUB, `qemu-guest` |
+| `vm-minimal` | `x86_64-linux` | Headless CLI-only VM for fast evaluation and testing | GRUB and EFI, `disko` ext4 |
+| `server` | `x86_64-linux` | Headless homelab server with rootless Podman, Tailscale, `hardening`, and key-only SSH | `systemd-boot`, `disko` Btrfs |
+| `raspberrypi` | `aarch64-linux` | Raspberry Pi 4 headless server with rootless Podman, Tailscale, `hardening`, and key-only SSH | `sd-image-aarch64` (`nix build .#packages.aarch64-linux.raspberrypi-sd`) |
+| `iso` | `x86_64-linux` | Rescue and install USB image with `disko`, `bootstrap`, and disk tools | Bootable ISO (`nix build .#iso`) |
 
-## Repository layout
+Run `bootstrap list` (or `nix run .#bootstrap -- list`) to inspect host metadata directly from `nixos/hosts/*/host.json`.
 
-Every `.nix` file outside `templates/` and `home/` (and not prefixed with `_`) is auto-imported as a `flake-parts` module by `flake.nix`.
+## What goes where
 
-```text
-nixconf/
-├── flake.nix                  # Flake inputs (nixpkgs, home-manager, disko, nixos-hardware)
-├── bootstrap.sh               # Thin ISO shim delegating to `packages/bootstrap`
-├── .githooks/pre-commit       # Alejandra formatting + statix/deadnix check on staged .nix files
-├── lib/                       # Supported systems, formatter, lint checks, devShell, templates
-├── home/                      # Home Manager modules (core CLI + desktop dotfiles)
-├── wrappedPrograms/           # Standalone wrapped apps (myKitty, myMango, myNiri, myNoctalia)
-├── packages/                  # Custom packages (bootstrap, nbox, ninit, keyhints, kssh, ssh-vault, mtp, tunnelmole, deploy)
-├── templates/                 # 27 project templates for `ninit` / `nix flake init`
-├── nixos/
-│   ├── settings.nix           # User identity, SSH keys, locale, and theme options
-│   ├── features/
-│   │   ├── core/              # Headless-safe base OS, Home Manager wiring, desktop base
-│   │   ├── system/            # Display sessions & hardware (mangowm, niri, noctalia, laptop, nvidia, wireguard)
-│   │   ├── services/          # Single-purpose services (tailscale, mullvad, ollama, docker, virtualisation, printing)
-│   │   └── apps/              # desktopApps, dev (lean), security, gaming, vr, android, antigravity
-│   └── hosts/                 # Per-machine assemblies and _disko.nix layouts
-└── .github/workflows/         # CI checks, template checks, security scanning, lockfile updates, and image builds
-```
+| Path | Put here | Auto-imported by `flake.nix` |
+| :--- | :--- | :--- |
+| `nixos/settings.nix` | User identity, SSH keys, locale, theme, default apps, `enableCuda`, `enableCoredumps` | Yes |
+| `nixos/features/core/` | Base OS (`core`), workstation CLI and `nh` (`workstationCli`), graphical base (`desktop`), headless hardening (`hardening`), desktop firewall (`opensnitch`), Home Manager wiring | Yes |
+| `nixos/features/system/` | Display manager (`displayManager`), compositors (`mangowm`, `niri`), shell (`noctalia`), generic laptop, GPU, Secure Boot, and VPN modules | Yes |
+| `nixos/features/services/` | Opt-in daemons (`podman`, `docker`, `tailscale`, `mullvad`, `ollama`, `virtualisation`, `printing`, `gamingHardware`) | Yes |
+| `nixos/features/apps/` | Opt-in software suites (`desktopApps`, `dev`, `security`, `gaming`, `emulation`, `eac`, `vr`, `android`, `antigravity`) | Yes |
+| `nixos/hosts/<name>/` | Host composition, hardware scan, `_disko.nix`, board-specific `_*.nix` quirks, `host.json` | `default.nix` and `configuration.nix` only (`_*` skipped) |
+| `home/` | Home Manager dotfiles (`core.nix`, `desktop.nix`, `vr.nix`) reading `osConfig.custom.*` | No (imported by NixOS modules) |
+| `wrappedPrograms/` | Standalone wrapped binaries (`myMango`, `myNiri`, `myNoctalia`, `myKitty`) plus `_keybindings.nix` and `_helpers.nix` | Yes (`_*` skipped) |
+| `packages/` | Custom packages (`bootstrap`, `deploy`, `display-switch`, `force-kill`, `keyhints`, `kssh`, `mtp`, `nbox`, `ninit`, `pinggy`, `playit`, `ssh-vault`, `tunnelmole`) | Yes (`_*` skipped) |
+| `templates/` | Per-project devShell templates used by `ninit` and `nix flake init` | No (exported via `lib/templates.nix`) |
+| `lib/` | `flake-parts` systems (`parts.nix`), formatter and checks (`fmt.nix`), template map (`templates.nix`) | Yes |
+| `assets/` | Static configs and helper scripts referenced by Nix modules (Kitty SSH configs, fastfetch config, ASCII cats, pwn helpers) | No |
 
-## Quick start
-
-### Existing NixOS host
+## Daily commands
 
 ```bash
-sudo nixos-rebuild switch --flake .#laptop
-```
+# Rebuild the current workstation (uses nh with ~/nixconf and $(hostname))
+nh os switch          # aliases: rebuild, nrs
+nh os test            # alias: nrt
+nh os boot            # alias: nrb
+nh os switch --update # alias: nru
+sudo nixos-rebuild switch --flake .#laptop  # fallback before nh is installed
 
-### Fresh install with `bootstrap.sh`
-
-```bash
-curl -sSL https://raw.githubusercontent.com/lilvirgola/nixconf/main/bootstrap.sh -o bootstrap.sh
-chmod +x bootstrap.sh && ./bootstrap.sh --host server --disko
-```
-
-See [INSTALL.md](./INSTALL.md) for manual partitioning, Raspberry Pi SD flashing, and custom ISO builds.
-
-## Architecture notes
-
-- **Hybrid Home Manager + `wrapper-modules`:** Home Manager (`nixosModules.home-manager`) manages user dotfiles (`zsh`, `git`, `ssh`, `direnv`, `gtk`, `dconf`, `zathura`, and `~/.config/kitty/*` SSH profiles), while `wrappedPrograms/` wraps `myKitty`, `myMango`, `myNiri`, and `myNoctalia` as standalone binaries without config overlap.
-- **Headless vs. graphical split:** `nixos/features/core/base.nix` (`core`) contains only headless-safe OS configuration. PipeWire, fonts, NetworkManager, Polkit, and terminals live in `nixos/features/core/desktop.nix` (`desktop`).
-- **CUDA isolation:** `nvidia.nix` sets `custom.enableCuda = true`. Both `ollama.nix` and `desktopApps` (Blender) check this flag so non-Nvidia hosts do not pull CUDA packages.
-- **Lean `dev.nix` + `ninit` templates:** Global packages in `dev.nix` stay minimal (`uv`, `python3`, `vscode`, `antigravity`, `docker`, `gcc`, `cmake`). Language-specific toolchains (Rust, Go, LaTeX, Embedded, SDR, CTF) live in `templates/` and load per project via `ninit` and `direnv`.
-
-## Common commands
-
-```bash
-# Enter dev shell (also enables .githooks/pre-commit)
-nix develop
-
-# Format all Nix files
+# Format and run flake checks
 nix fmt .
-
-# Run formatting, statix, deadnix, and flake evaluation checks
 nix flake check
+nix develop           # also points git core.hooksPath to .githooks
 
-# Discover hosts or scaffold a new host via bootstrap
-nix run .#bootstrap -- list
-nix run .#bootstrap -- new-host
+# Host discovery, scaffolding, and remote deployment
+bootstrap list
+bootstrap new-host <name>
+deploy server
+deploy raspberrypi virgola@raspberrypi --remote-build
 
-# Build or run QEMU VMs
+# Project devShells, containers, and VM/image builds
+ninit                 # interactive project template picker
+nbox --help           # OCI containers, ephemeral KVM VMs, sandboxes, flake doctor
 nix build .#vm
 nix run .#vm-minimal
-
-# Deploy remotely over SSH / Tailscale
-nix run .#deploy -- server
-nix run .#deploy -- raspberrypi virgola@raspberrypi --remote-build
-
-# Build Raspberry Pi 4 SD image (on aarch64-linux or with binfmt)
-nix build .#raspberrypi-sd
-
-# Build custom rescue ISO
 nix build .#iso
+nix build .#packages.aarch64-linux.raspberrypi-sd
 ```
 
-## Keybindings (MangoWM)
+## Keybindings
 
-Press `SUPER + H` to open the searchable `keyhints` menu (`rofi`), or run `keyhints --table` for a persistent `yad` reference window.
+Press `SUPER + H` (`keyhints`) for the searchable Rofi shortcut menu or `keyhints --table` for the full list. The definitions in `wrappedPrograms/_keybindings.nix` and `wrappedPrograms/niri.nix` are the source of truth.
 
 | Shortcut | Action |
 | :--- | :--- |
 | `SUPER + Return` | Open Kitty terminal |
 | `SUPER + D` / `SUPER + S` | Toggle Noctalia app launcher |
-| `SUPER + B` | Open Firefox |
-| `SUPER + E` | Open Thunar |
-| `SUPER + Q` | Close active window |
-| `SUPER + Shift + Q` | Force kill active window (`SIGKILL`) |
-| `SUPER + Space` | Toggle floating |
-| `SUPER + F` | Toggle fullscreen |
-| `SUPER + N` | Cycle layout (`tile`, `scroller`, `grid`) |
-| `SUPER + Shift + S` | Area screenshot with Swappy |
-| `SUPER + 1..9` | Switch workspace |
-| `SUPER + Shift + 1..9` | Move window to workspace |
+| `SUPER + Q` | Close focused window |
+| `SUPER + Shift + Q` | Force kill focused window and its full process or game supervisor tree (`SIGKILL`) |
+| `SUPER + Ctrl + Q` | Open Rofi force-kill picker (pins zombie parents and running games at the top) |
+| `SUPER + P` | Open display mode switcher (`display-switch`) |
+| `SUPER + Shift + S` | Area screenshot with Swappy annotation |
 | `Ctrl + Alt + L` | Lock screen |
-| `Ctrl + Alt + P` | Session / power menu |
-
-## Security and CTF tooling
-
-`nixos/features/apps/security.nix` provides `ghidra`, `ghidra-auto`, `pwndbg`, `pwninit`, `pwninit-ghidra`, `pwntools`, `ropper`, `ropgadget`, `one_gadget`, `seccomp-tools`, `imhex`, `rizin`, `radare2`, `wireshark` (non-root `dumpcap` via the `wireshark` group), `burpsuite`, `sage`, `mtp`, and `tunnelmole`.
-
-Bitwarden SSH helpers (`ssh-vault-add`, `ssh-vault-load`, `ssh-vault-list`) are packaged in `packages/ssh-vault/` and load keys into `ssh-agent` without leaving unencrypted private keys on disk.
+| `Ctrl + Alt + P` | Open Noctalia session and power menu |

@@ -35,11 +35,12 @@ in {
     ...
   }: let
     cfg = config.programs.antigravity;
+    antigravityPkgs = mkAntigravityPackages pkgs;
 
     chosenIdePkg =
       if cfg.useFHS
-      then pkgs.antigravity-ide.fhs
-      else pkgs.antigravity-ide;
+      then antigravityPkgs.ide.fhs
+      else antigravityPkgs.ide;
   in {
     options.programs.antigravity = {
       enable = lib.mkEnableOption "Antigravity AI Development Platform (IDE and CLI)";
@@ -71,7 +72,7 @@ in {
 
       cliPackage = lib.mkOption {
         type = lib.types.package;
-        default = pkgs.antigravity-cli;
+        default = antigravityPkgs.cli;
         description = "Antigravity CLI package to install.";
       };
     };
@@ -82,17 +83,6 @@ in {
           assertion = cfg.enableSudo -> !cfg.useFHS;
           message = "Antigravity: `enableSudo = true` requires `useFHS = false` because Bubblewrap FHS sandboxing sets PR_SET_NO_NEW_PRIVS, preventing `sudo` from acquiring root privileges in the terminal.";
         }
-      ];
-
-      nixpkgs.overlays = [
-        (_final: prev: let
-          p = mkAntigravityPackages prev;
-        in {
-          antigravity-ide = p.ide;
-          antigravity-ide-fhs = p.ide.fhs;
-          antigravity-ide-fhsWithPackages = p.ide.fhsWithPackages;
-          antigravity-cli = p.cli;
-        })
       ];
 
       environment.systemPackages = [
