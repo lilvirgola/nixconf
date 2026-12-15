@@ -31,6 +31,8 @@
       self.packages.${pkgs.stdenv.hostPlatform.system}.nbox
       self.packages.${pkgs.stdenv.hostPlatform.system}.kssh
       self.packages.${pkgs.stdenv.hostPlatform.system}.ssh-vault
+      self.packages.${pkgs.stdenv.hostPlatform.system}.pinggy
+      self.packages.${pkgs.stdenv.hostPlatform.system}.playit
     ];
 
     programs.nix-ld = {
